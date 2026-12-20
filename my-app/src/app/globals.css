@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "SF Pro Display";
+  src: url("./fonts/sf-pro-display/SFPRODISPLAYREGULAR.OTF") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SF Pro Display";
+  src: url("./fonts/sf-pro-display/SFPRODISPLAYMEDIUM.OTF") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SF Pro Display";
+  src: url("./fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-sf-pro: "SF Pro Display", system-ui, -apple-system, sans-serif;
+  --expenzu-midnight: #051937;
+  --expenzu-royal: #004d7a;
+  --expenzu-sky: #4682b4;
+  --expenzu-deep: #00346c;
+  --expenzu-surface: #f2f4f8;
+  --expenzu-surface-elevated: #ffffff;
+  --expenzu-ink: #0f172a;
+  --expenzu-ink-muted: #64748b;
+  --expenzu-glass: rgba(255, 255, 255, 0.12);
+  --expenzu-glass-border: rgba(255, 255, 255, 0.22);
+  --expenzu-positive: #22c55e;
+  --expenzu-negative: #f87171;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+@theme inline {
+  --color-background: var(--expenzu-surface);
+  --color-foreground: var(--expenzu-ink);
+  --font-sans: var(--font-sf-pro), system-ui, -apple-system, sans-serif;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  color: var(--expenzu-ink);
+  font-family: var(--font-sf-pro), system-ui, -apple-system, sans-serif;
+  background: var(--expenzu-surface);
+}
+
+.expenzu-gradient {
+  background: linear-gradient(
+    180deg,
+    #030f1f 0%,
+    #051937 12%,
+  color-mix(in srgb, #004d7a 85%, #051937) 38%,
+    #1a5f8a 55%,
+    #6b8faf 72%,
+    #c5d0dc 88%,
+    #f2f4f8 100%
+  );
+}
+
+.glass-panel {
+  background: var(--expenzu-glass);
+  border: 1px solid var(--expenzu-glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.glass-panel-strong {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.surface-card {
+  background: var(--expenzu-surface-elevated);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 12px 40px rgba(5, 25, 55, 0.08);
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-soft {
+  animation: float-soft 4s ease-in-out infinite;
+}
