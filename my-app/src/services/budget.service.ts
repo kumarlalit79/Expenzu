@@ -1,7 +1,10 @@
 import { Types } from "mongoose";
 import MonthlyBudget from "@/models/MonthlyBudget";
 import Settings from "@/models/Settings";
-import type { ClassificationSetting } from "@/lib/classification";
+import type {
+  BudgetAllocation,
+  ClassificationSetting,
+} from "@/lib/classification";
 
 function monthKey(year: number, month: number) {
   return `${year}-${String(month).padStart(2, "0")}`;
@@ -11,10 +14,11 @@ export async function getOrCreateBudget(userId: string, year: number, month: num
   const uid = new Types.ObjectId(userId);
   const monthStr = monthKey(year, month);
   let doc = await MonthlyBudget.findOne({ userId: uid, month: monthStr });
+  const settings = await Settings.findOne({ userId: uid }).lean();
+  const classifications = (settings?.classifications ??
+    []) as ClassificationSetting[];
+
   if (!doc) {
-    const settings = await Settings.findOne({ userId: uid }).lean();
-    const classifications = (settings?.classifications ??
-      []) as ClassificationSetting[];
     const allocations = classifications.map((c) => ({
       key: c.key,
       amount: 0,
@@ -25,6 +29,23 @@ export async function getOrCreateBudget(userId: string, year: number, month: num
       plannedIncome: 0,
       allocations,
     });
+  } else if (classifications.length) {
+    const existing = new Map(
+      ((doc.allocations ?? []) as BudgetAllocation[]).map((a) => [
+        a.key,
+        a.amount,
+      ]),
+    );
+    const merged = classifications.map((c) => ({
+      key: c.key,
+      amount: existing.get(c.key) ?? 0,
+    }));
+    const prev = JSON.stringify(doc.allocations ?? []);
+    const next = JSON.stringify(merged);
+    if (prev !== next) {
+      doc.allocations = merged;
+      await doc.save();
+    }
   }
   return doc;
 }

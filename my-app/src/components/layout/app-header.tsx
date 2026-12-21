@@ -11,6 +11,7 @@ type AppHeaderProps = {
   showBack?: boolean;
   backHref?: string;
   light?: boolean;
+  showGreeting?: boolean;
   className?: string;
 };
 
@@ -20,6 +21,7 @@ export function AppHeader({
   showBack,
   backHref = "/dashboard",
   light = false,
+  showGreeting = false,
   className,
 }: AppHeaderProps) {
   const { user, initials } = useUser();
@@ -54,7 +56,7 @@ export function AppHeader({
           </div>
         )}
         <div className="min-w-0">
-          {!showBack && (
+          {!showBack && showGreeting ? (
             <p
               className={cn(
                 "text-sm",
@@ -63,7 +65,7 @@ export function AppHeader({
             >
               Welcome back
             </p>
-          )}
+          ) : null}
           <h1
             className={cn(
               "truncate text-xl font-semibold tracking-tight sm:text-2xl",

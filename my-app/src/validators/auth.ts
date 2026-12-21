@@ -10,7 +10,7 @@ const mobile = z
 export const registerSchema = z.object({
   mobile,
   password: z.string().min(8).max(100),
-  name: z.string().trim().max(60).optional(),
+  name: z.string().trim().min(1, "Name is required").max(60),
 });
 
 export const loginSchema = z.object({

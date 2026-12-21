@@ -43,11 +43,14 @@ export function BalanceHero({
         <div className="absolute -right-8 -top-8 size-32 rounded-full bg-white/10 blur-2xl" />
         <div className="relative flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-white/55">Expenzu</p>
-            <p className="mt-6 font-mono text-lg tracking-[0.35em] text-white">
-              •••• 5421
+            <p className="text-xs uppercase tracking-[0.2em] text-white/55">
+              This month
             </p>
-            <p className="mt-2 text-sm text-white/70">Primary wallet</p>
+            <p className="mt-2 text-lg font-semibold text-white">{monthLabel}</p>
+            <p className="mt-3 text-sm leading-relaxed text-white/75">
+              Not a bank card — a quick snapshot of money left after income,
+              spending, and investments this month.
+            </p>
           </div>
           <div className="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-bold tracking-widest text-slate-900">
             INR
@@ -77,6 +80,7 @@ export function BalanceHero({
       <AddTransactionSheet
         open={sheet !== null}
         defaultType={sheet ?? "EXPENSE"}
+        lockType={sheet ?? undefined}
         onClose={() => setSheet(null)}
         onCreated={onRefresh}
       />

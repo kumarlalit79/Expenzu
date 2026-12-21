@@ -10,7 +10,7 @@ const UserSchema = new Schema(
       match: /^[6-9]\d{9}$/,
     },
     passwordHash: { type: String, required: true, select: false },
-    name: { type: String, trim: true },
+    name: { type: String, required: true, trim: true },
   },
   { timestamps: true },
 );

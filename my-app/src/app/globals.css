@@ -26,16 +26,12 @@
 
 :root {
   --font-sf-pro: "SF Pro Display", system-ui, -apple-system, sans-serif;
-  --expenzu-midnight: #051937;
+  --expenzu-midnight: #030f1f;
   --expenzu-royal: #004d7a;
   --expenzu-sky: #4682b4;
-  --expenzu-deep: #00346c;
-  --expenzu-surface: #f2f4f8;
-  --expenzu-surface-elevated: #ffffff;
-  --expenzu-ink: #0f172a;
-  --expenzu-ink-muted: #64748b;
-  --expenzu-glass: rgba(255, 255, 255, 0.12);
-  --expenzu-glass-border: rgba(255, 255, 255, 0.22);
+  --expenzu-deep: #051937;
+  --expenzu-glass: rgba(255, 255, 255, 0.1);
+  --expenzu-glass-border: rgba(255, 255, 255, 0.14);
   --expenzu-positive: #22c55e;
   --expenzu-negative: #f87171;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -43,8 +39,8 @@
 }
 
 @theme inline {
-  --color-background: var(--expenzu-surface);
-  --color-foreground: var(--expenzu-ink);
+  --color-background: var(--expenzu-midnight);
+  --color-foreground: #f8fafc;
   --font-sans: var(--font-sf-pro), system-ui, -apple-system, sans-serif;
 }
 
@@ -58,22 +54,35 @@ html {
 
 body {
   min-height: 100%;
-  color: var(--expenzu-ink);
+  color: #f8fafc;
   font-family: var(--font-sf-pro), system-ui, -apple-system, sans-serif;
-  background: var(--expenzu-surface);
+  background: var(--expenzu-midnight);
 }
 
+/* Full-height dark gradient — no fade to white */
 .expenzu-gradient {
-  background: linear-gradient(
-    180deg,
-    #030f1f 0%,
-    #051937 12%,
-  color-mix(in srgb, #004d7a 85%, #051937) 38%,
-    #1a5f8a 55%,
-    #6b8faf 72%,
-    #c5d0dc 88%,
-    #f2f4f8 100%
-  );
+  min-height: 100dvh;
+  background-color: #030f1f;
+  background-image:
+    radial-gradient(
+      ellipse 120% 80% at 50% -20%,
+      rgba(26, 95, 138, 0.45) 0%,
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      #030f1f 0%,
+      #051937 22%,
+      #042f52 48%,
+      #051937 72%,
+      #030f1f 100%
+    );
+}
+
+.content-sheet {
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .glass-panel {
@@ -84,16 +93,26 @@ body {
 }
 
 .glass-panel-strong {
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
 }
 
+/* Glass cards on dark app shell */
 .surface-card {
-  background: var(--expenzu-surface-elevated);
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  box-shadow: 0 12px 40px rgba(5, 25, 55, 0.08);
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.app-sidebar {
+  background: rgba(3, 15, 31, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 .scrollbar-hide {

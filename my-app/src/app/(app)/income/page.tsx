@@ -79,6 +79,7 @@ export default function IncomePage() {
       <AddTransactionSheet
         open={addOpen}
         defaultType="INCOME"
+        lockType="INCOME"
         onClose={() => setAddOpen(false)}
         onCreated={load}
       />

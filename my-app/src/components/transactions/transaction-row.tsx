@@ -37,7 +37,7 @@ export function TransactionRow({
       <div
         className={cn(
           "flex size-11 shrink-0 items-center justify-center rounded-2xl text-sm font-semibold",
-          onDark ? "bg-white/12 text-white" : "bg-slate-100 text-slate-700",
+          onDark ? "bg-white/12 text-white" : "bg-white/10 text-white/90",
         )}
       >
         {category.slice(0, 1)}
@@ -46,7 +46,7 @@ export function TransactionRow({
         <p
           className={cn(
             "truncate font-medium",
-            onDark ? "text-white" : "text-slate-900",
+            onDark ? "text-white" : "text-white",
           )}
         >
           {title}
@@ -54,10 +54,13 @@ export function TransactionRow({
         <p
           className={cn(
             "truncate text-xs",
-            onDark ? "text-white/60" : "text-slate-500",
+            onDark ? "text-white/60" : "text-white/55",
           )}
         >
-          {formatWhen(date)} · {paymentMethod}
+          {formatWhen(date)} ·{" "}
+          {type === "INCOME" || paymentMethod === "—"
+            ? category
+            : paymentMethod}
         </p>
       </div>
       <Amount
@@ -72,7 +75,10 @@ export function TransactionRow({
   if (compact) return content;
 
   return (
-    <GlassCard variant="surface" className="p-4">
+    <GlassCard
+      variant="surface"
+      className={cn("p-4", onDark && "border-white/10")}
+    >
       {content}
     </GlassCard>
   );

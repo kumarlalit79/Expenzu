@@ -20,9 +20,9 @@ export function Amount({ paise, className, signed, type = "NEUTRAL" }: AmountPro
     type === "INCOME"
       ? "text-emerald-500"
       : type === "EXPENSE"
-        ? "text-slate-900"
+        ? "text-rose-300"
         : type === "INVESTMENT"
-          ? "text-sky-600"
+          ? "text-sky-300"
           : "text-inherit";
 
   return (

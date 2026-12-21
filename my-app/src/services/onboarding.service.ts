@@ -54,6 +54,7 @@ const DEFAULT_CLASSIFICATIONS = [
   { key: "NEED", label: "Need", color: "#22c55e" },
   { key: "WANT", label: "Want", color: "#f59e0b" },
   { key: "INVESTMENT", label: "Investment", color: "#6366f1" },
+  { key: "SAVINGS", label: "Savings", color: "#0ea5e9" },
 ];
 
 export async function seedDefaultsForUser(userId: Types.ObjectId) {
@@ -78,13 +79,24 @@ export async function seedDefaultsForUser(userId: Types.ObjectId) {
       );
     }
   }
-  await Category.create({
-    userId,
-    name: "Salary",
-    icon: "banknote",
-    color: "#16a34a",
-    kind: "INCOME",
-  });
+  await Category.insertMany([
+    {
+      userId,
+      name: "Salary",
+      icon: "banknote",
+      color: "#16a34a",
+      kind: "INCOME",
+      sortOrder: 0,
+    },
+    {
+      userId,
+      name: "Freelance",
+      icon: "briefcase",
+      color: "#059669",
+      kind: "INCOME",
+      sortOrder: 1,
+    },
+  ]);
   await PaymentMethod.insertMany(
     DEFAULT_PAYMENT_METHODS.map((name, sortOrder) => ({
       userId,

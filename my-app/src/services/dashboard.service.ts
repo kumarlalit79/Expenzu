@@ -217,7 +217,9 @@ export async function getDashboard(userId: string, year: number, month: number) 
       expectedIncomePaise: summary.expectedIncome,
       expensesPaise: summary.expense,
       investmentsPaise: summary.investment,
-      savingsPaise: 0,
+      savingsPaise:
+        (summary.byClassification.find((r) => r._id === "SAVINGS")
+          ?.total as number) ?? 0,
       remainingPaise: summary.remaining,
       monthChangePercent,
     },

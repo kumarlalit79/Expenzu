@@ -18,13 +18,27 @@ export const GET = handle(async (req) => {
   const year = Number(url.searchParams.get("year") ?? now.getFullYear());
   const month = Number(url.searchParams.get("month") ?? now.getMonth() + 1);
 
-  const [budget, summary, settings] = await Promise.all([
+  let settings = await Settings.findOne({ userId });
+  if (
+    settings &&
+    !(settings.classifications as ClassificationSetting[] | undefined)?.some(
+      (c) => c.key === "SAVINGS",
+    )
+  ) {
+    settings.classifications = [
+      ...(settings.classifications ?? []),
+      { key: "SAVINGS", label: "Savings", color: "#0ea5e9" },
+    ];
+    await settings.save();
+  }
+
+  const [budget, summary] = await Promise.all([
     getOrCreateBudget(userId, year, month),
     getMonthSummary(userId, year, month),
-    Settings.findOne({ userId }).lean(),
   ]);
+  const settingsLean = settings?.toObject() ?? null;
 
-  const classifications = (settings?.classifications ??
+  const classifications = (settingsLean?.classifications ??
     []) as ClassificationSetting[];
   const classLabels = new Map(
     classifications.map((c) => [c.key, c.label]),

@@ -15,6 +15,8 @@ import { api } from "@/lib/api-client";
 import { formatINR } from "@/lib/money";
 import type { DashboardPayload } from "@/types/finance";
 
+const card = "p-4 text-white";
+
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -40,6 +42,7 @@ export default function DashboardPage() {
       <AppHeader
         title="Dashboard"
         subtitle={data?.monthLabel ?? "Loading…"}
+        showGreeting
         light
       />
       {summary ? (
@@ -64,25 +67,25 @@ export default function DashboardPage() {
         ) : null}
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <GlassCard variant="surface" className="p-4">
+          <GlassCard variant="surface" className={card}>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold text-slate-900">Expense breakdown</h2>
-              <Link href="/analytics" className="text-xs font-medium text-blue-600">
+              <h2 className="font-semibold">Expense breakdown</h2>
+              <Link href="/analytics" className="text-xs font-medium text-sky-300">
                 See all
               </Link>
             </div>
-            <CategoryDonut data={data?.categorySpending ?? []} />
+            <CategoryDonut data={data?.categorySpending ?? []} tone="dark" />
             <ul className="mt-2 space-y-2">
               {(data?.categorySpending ?? []).slice(0, 4).map((cat) => (
                 <li key={cat.name} className="flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2 text-slate-600">
+                  <span className="flex items-center gap-2 text-white/65">
                     <span
                       className="size-2.5 rounded-full"
                       style={{ background: cat.color }}
                     />
                     {cat.name}
                   </span>
-                  <span className="font-medium text-slate-900">
+                  <span className="font-medium text-white">
                     {formatINR(cat.amountPaise)}
                   </span>
                 </li>
@@ -90,22 +93,22 @@ export default function DashboardPage() {
             </ul>
           </GlassCard>
 
-          <GlassCard variant="surface" className="p-4">
-            <h2 className="font-semibold text-slate-900">Recent spending</h2>
-            <SpendingTrendChart data={data?.spendingTrend ?? []} />
+          <GlassCard variant="surface" className={card}>
+            <h2 className="font-semibold">Recent spending</h2>
+            <SpendingTrendChart data={data?.spendingTrend ?? []} tone="dark" />
           </GlassCard>
         </div>
 
-        <p className="text-center text-xs text-slate-500">
+        <p className="text-center text-xs text-white/45">
           Bills, EMI, and debt tracking arrive in the next phase.
         </p>
 
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-900">Recent transactions</h2>
+            <h2 className="text-lg font-semibold text-white">Recent transactions</h2>
             <Link
               href="/transactions"
-              className="inline-flex items-center gap-0.5 text-sm font-medium text-blue-600"
+              className="inline-flex items-center gap-0.5 text-sm font-medium text-sky-300"
             >
               History
               <ChevronRight className="size-4" />
@@ -121,11 +124,12 @@ export default function DashboardPage() {
                   amountPaise={tx.amountPaise}
                   type={tx.type as "INCOME" | "EXPENSE" | "INVESTMENT"}
                   paymentMethod={tx.paymentMethod}
+                  onDark
                 />
               </li>
             ))}
             {!data?.recentTransactions?.length ? (
-              <li className="text-sm text-slate-500">No transactions yet.</li>
+              <li className="text-sm text-white/50">No transactions yet.</li>
             ) : null}
           </ul>
         </div>

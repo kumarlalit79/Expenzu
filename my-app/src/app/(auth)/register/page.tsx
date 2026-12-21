@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
+import { PasswordField } from "@/components/ui/password-field";
 import { api, ApiError } from "@/lib/api-client";
+
+const authInput =
+  "mt-1.5 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none placeholder:text-white/40";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -21,7 +25,7 @@ export default function RegisterPage() {
     try {
       await api("/api/auth/register", {
         method: "POST",
-        json: { mobile, password, name: name || undefined },
+        json: { mobile, password, name },
       });
       router.replace("/dashboard");
       router.refresh();
@@ -44,11 +48,12 @@ export default function RegisterPage() {
         <GlassCard variant="glass-strong" className="mt-8 p-5">
           <form onSubmit={onSubmit} className="space-y-4">
             <label className="block">
-              <span className="text-xs font-medium text-white/70">Name (optional)</span>
+              <span className="text-xs font-medium text-white/70">Name</span>
               <input
+                required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1.5 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none"
+                className={authInput}
                 placeholder="Your name"
               />
             </label>
@@ -60,21 +65,21 @@ export default function RegisterPage() {
                 autoComplete="tel"
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
-                className="mt-1.5 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none"
+                className={authInput}
                 placeholder="9876543210"
               />
             </label>
             <label className="block">
               <span className="text-xs font-medium text-white/70">Password</span>
-              <input
+              <PasswordField
                 required
-                type="password"
-                autoComplete="new-password"
                 minLength={8}
+                autoComplete="new-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none"
+                onChange={setPassword}
                 placeholder="At least 8 characters"
+                className="mt-1.5"
+                inputClassName={authInput}
               />
             </label>
             {error ? <p className="text-sm text-red-300">{error}</p> : null}

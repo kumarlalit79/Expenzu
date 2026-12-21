@@ -4,16 +4,25 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 
 type Slice = { name: string; amountPaise: number; color: string };
 
-export function CategoryDonut({ data }: { data: Slice[] }) {
+export function CategoryDonut({
+  data,
+  tone = "dark",
+}: {
+  data: Slice[];
+  tone?: "dark" | "light";
+}) {
   const chart = data.map((c) => ({
     name: c.name,
     value: c.amountPaise / 100,
     color: c.color,
   }));
 
+  const emptyClass =
+    tone === "dark" ? "text-white/50" : "text-slate-500";
+
   if (!chart.length) {
     return (
-      <p className="flex h-52 items-center justify-center text-sm text-slate-500">
+      <p className={`flex h-52 items-center justify-center text-sm ${emptyClass}`}>
         No expenses this month yet
       </p>
     );
