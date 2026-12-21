@@ -1,33 +1,47 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { ContentSheet } from "@/components/layout/content-sheet";
 import { TransactionRow } from "@/components/transactions/transaction-row";
-import { allTransactions } from "@/data/dummy";
+import { AddTransactionSheet } from "@/components/transactions/add-transaction-sheet";
+import { api } from "@/lib/api-client";
+import type { TransactionView } from "@/types/transaction";
 import { Search } from "lucide-react";
 
 const filters = ["All", "Income", "Expense", "Investment"] as const;
 
 export default function TransactionsPage() {
+  const [items, setItems] = useState<TransactionView[]>([]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  const [addOpen, setAddOpen] = useState(false);
 
-  const items = useMemo(() => {
-    return allTransactions.filter((tx) => {
-      const matchesFilter =
-        filter === "All" ||
-        (filter === "Income" && tx.type === "INCOME") ||
-        (filter === "Expense" && tx.type === "EXPENSE") ||
-        (filter === "Investment" && tx.type === "INVESTMENT");
-      const q = query.trim().toLowerCase();
-      const matchesQuery =
-        !q ||
-        tx.title.toLowerCase().includes(q) ||
-        tx.category.toLowerCase().includes(q);
-      return matchesFilter && matchesQuery;
-    });
+  const load = useCallback(async () => {
+    const q = query.trim();
+    const type =
+      filter === "Income"
+        ? "INCOME"
+        : filter === "Expense"
+          ? "EXPENSE"
+          : filter === "Investment"
+            ? "INVESTMENT"
+            : undefined;
+    const params = new URLSearchParams({ limit: "100" });
+    if (q) params.set("q", q);
+    if (type) params.set("type", type);
+    const res = await api<{ items: TransactionView[] }>(
+      `/api/transactions?${params}`,
+    );
+    setItems(res.items);
   }, [filter, query]);
+
+  useEffect(() => {
+    const t = setTimeout(() => void load(), query ? 300 : 0);
+    return () => clearTimeout(t);
+  }, [load, query]);
+
+  const visible = useMemo(() => items, [items]);
 
   return (
     <>
@@ -58,21 +72,36 @@ export default function TransactionsPage() {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={() => setAddOpen(true)}
+          className="mb-4 w-full rounded-2xl bg-slate-900 py-3 text-sm font-semibold text-white"
+        >
+          + Add transaction
+        </button>
         <ul className="space-y-2.5">
-          {items.map((tx) => (
+          {visible.map((tx) => (
             <li key={tx.id}>
               <TransactionRow
                 title={tx.title}
                 category={tx.category}
                 date={tx.date}
                 amountPaise={tx.amountPaise}
-                type={tx.type}
+                type={tx.type as "INCOME" | "EXPENSE" | "INVESTMENT"}
                 paymentMethod={tx.paymentMethod}
               />
             </li>
           ))}
+          {!visible.length ? (
+            <li className="text-sm text-slate-500">No transactions found.</li>
+          ) : null}
         </ul>
       </ContentSheet>
+      <AddTransactionSheet
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        onCreated={load}
+      />
     </>
   );
 }

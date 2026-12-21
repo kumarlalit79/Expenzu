@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { ContentSheet } from "@/components/layout/content-sheet";
 import {
@@ -6,25 +9,32 @@ import {
 } from "@/components/analytics/expense-bubbles";
 import { MonthlyBars } from "@/components/charts/monthly-bars";
 import { GlassCard } from "@/components/ui/glass-card";
-import { needsWantsInvestments, paymentMethodBreakdown } from "@/data/dummy";
 import { formatINR } from "@/lib/money";
+import { api } from "@/lib/api-client";
+import type { DashboardPayload } from "@/types/finance";
 
 export default function AnalyticsPage() {
+  const [data, setData] = useState<DashboardPayload | null>(null);
+
+  useEffect(() => {
+    void api<DashboardPayload>("/api/dashboard").then(setData);
+  }, []);
+
   return (
     <>
       <AppHeader title="Analytics" subtitle="Needs, wants & trends" light />
-      <ExpenseBubbles />
+      <ExpenseBubbles items={data?.bubbleCategories ?? []} />
       <ContentSheet className="space-y-5">
         <GlassCard variant="surface" className="p-4">
           <h2 className="font-semibold text-slate-900">Expense bubbles</h2>
-          <ExpenseBubbleSummary />
+          <ExpenseBubbleSummary items={data?.bubbleCategories ?? []} />
         </GlassCard>
 
         <GlassCard variant="surface" className="p-4">
           <h2 className="mb-3 font-semibold text-slate-900">Needs vs wants</h2>
           <div className="space-y-3">
-            {needsWantsInvestments.map((row) => (
-              <div key={row.label}>
+            {(data?.needsWantsInvestments ?? []).map((row) => (
+              <div key={row.key}>
                 <div className="mb-1 flex items-center justify-between text-sm">
                   <span className="text-slate-600">{row.label}</span>
                   <span className="font-medium text-slate-900">
@@ -39,13 +49,16 @@ export default function AnalyticsPage() {
                 </div>
               </div>
             ))}
+            {!data?.needsWantsInvestments?.length ? (
+              <p className="text-sm text-slate-500">No classification data yet.</p>
+            ) : null}
           </div>
         </GlassCard>
 
         <GlassCard variant="surface" className="p-4">
           <h2 className="mb-3 font-semibold text-slate-900">Payment methods</h2>
           <ul className="space-y-2">
-            {paymentMethodBreakdown.map((pm) => (
+            {(data?.paymentMethodBreakdown ?? []).map((pm) => (
               <li
                 key={pm.name}
                 className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-sm"
@@ -61,7 +74,7 @@ export default function AnalyticsPage() {
 
         <GlassCard variant="surface" className="p-4">
           <h2 className="mb-2 font-semibold text-slate-900">Monthly comparison</h2>
-          <MonthlyBars />
+          <MonthlyBars data={data?.monthlyComparison ?? []} />
         </GlassCard>
       </ContentSheet>
     </>

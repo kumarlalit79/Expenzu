@@ -1,11 +1,25 @@
-import { bubbleCategories } from "@/data/dummy";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/cn";
 
-export function ExpenseBubbles() {
+type Bubble = {
+  name: string;
+  percent: number;
+  amountPaise: number;
+  size: number;
+};
+
+export function ExpenseBubbles({ items }: { items: Bubble[] }) {
+  if (!items.length) {
+    return (
+      <p className="py-12 text-center text-sm text-white/70">
+        Add expenses to see category bubbles
+      </p>
+    );
+  }
+
   return (
     <div className="relative mx-auto flex min-h-[320px] max-w-md flex-wrap items-center justify-center gap-3 py-4">
-      {bubbleCategories.map((item, index) => (
+      {items.map((item, index) => (
         <div
           key={item.name}
           className={cn(
@@ -27,11 +41,15 @@ export function ExpenseBubbles() {
   );
 }
 
-export function ExpenseBubbleSummary() {
-  const total = bubbleCategories.reduce((sum, c) => sum + c.amountPaise, 0);
+export function ExpenseBubbleSummary({ items }: { items: Bubble[] }) {
+  const total = items.reduce((sum, c) => sum + c.amountPaise, 0);
+  if (!items.length) {
+    return <p className="text-sm text-slate-500">No subcategory spending yet.</p>;
+  }
+
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-      {bubbleCategories.map((item) => (
+      {items.map((item) => (
         <div
           key={item.name}
           className="rounded-2xl border border-slate-200/80 bg-white px-3 py-2.5"

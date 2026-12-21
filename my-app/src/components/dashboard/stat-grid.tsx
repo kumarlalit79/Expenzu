@@ -1,23 +1,30 @@
 import { GlassCard } from "@/components/ui/glass-card";
 import { Amount } from "@/components/ui/amount";
-import { dashboardSummary } from "@/data/dummy";
 
-const stats = [
-  { label: "Income", paise: dashboardSummary.incomePaise, type: "INCOME" as const },
-  { label: "Expenses", paise: dashboardSummary.expensesPaise, type: "EXPENSE" as const },
-  {
-    label: "Investments",
-    paise: dashboardSummary.investmentsPaise,
-    type: "INVESTMENT" as const,
-  },
-  {
-    label: "Savings",
-    paise: dashboardSummary.savingsPaise,
-    type: "NEUTRAL" as const,
-  },
-];
+type Props = {
+  incomePaise: number;
+  expensesPaise: number;
+  investmentsPaise: number;
+  savingsPaise: number;
+};
 
-export function StatGrid() {
+export function StatGrid({
+  incomePaise,
+  expensesPaise,
+  investmentsPaise,
+  savingsPaise,
+}: Props) {
+  const stats = [
+    { label: "Income", paise: incomePaise, type: "INCOME" as const },
+    { label: "Expenses", paise: expensesPaise, type: "EXPENSE" as const },
+    {
+      label: "Investments",
+      paise: investmentsPaise,
+      type: "INVESTMENT" as const,
+    },
+    { label: "Savings", paise: savingsPaise, type: "NEUTRAL" as const },
+  ];
+
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {stats.map((stat) => (

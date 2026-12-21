@@ -1,10 +1,37 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { ContentSheet } from "@/components/layout/content-sheet";
 import { GlassCard } from "@/components/ui/glass-card";
-import { categories } from "@/data/dummy";
 import { formatINR } from "@/lib/money";
+import { api } from "@/lib/api-client";
+import type { CategoryItem } from "@/types/finance";
 
 export default function CategoriesPage() {
+  const [items, setItems] = useState<CategoryItem[]>([]);
+  const [name, setName] = useState("");
+
+  const load = useCallback(async () => {
+    const res = await api<{ items: CategoryItem[] }>("/api/categories");
+    setItems(res.items.filter((c) => c.kind === "EXPENSE"));
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function createCategory() {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    await api("/api/categories", {
+      method: "POST",
+      json: { name: trimmed, kind: "EXPENSE" },
+    });
+    setName("");
+    await load();
+  }
+
   return (
     <>
       <AppHeader
@@ -15,52 +42,63 @@ export default function CategoriesPage() {
         backHref="/more"
       />
       <ContentSheet className="space-y-3">
-        {categories.map((cat) => {
-          const pct = Math.round((cat.spentPaise / cat.budgetPaise) * 100);
+        {items.map((cat) => {
+          const budget = cat.budgetPaise || 1;
+          const pct = cat.budgetPaise
+            ? Math.round((cat.spentPaise / budget) * 100)
+            : 0;
           return (
             <GlassCard key={cat.id} variant="surface" className="p-4">
               <div className="flex items-start gap-3">
                 <div
-                  className="flex size-12 items-center justify-center rounded-2xl text-xl"
-                  style={{ background: `${cat.color}18` }}
+                  className="flex size-12 items-center justify-center rounded-2xl text-lg font-semibold"
+                  style={{ background: `${cat.color}18`, color: cat.color }}
                 >
-                  {cat.icon}
+                  {cat.name.slice(0, 1)}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-semibold text-slate-900">{cat.name}</p>
-                    <span className="text-xs font-medium text-slate-500">{pct}%</span>
+                    {cat.budgetPaise ? (
+                      <span className="text-xs font-medium text-slate-500">{pct}%</span>
+                    ) : null}
                   </div>
                   <p className="text-xs text-slate-500">
-                    {formatINR(cat.spentPaise)} / {formatINR(cat.budgetPaise)}
+                    Spent {formatINR(cat.spentPaise)}
+                    {cat.budgetPaise
+                      ? ` / ${formatINR(cat.budgetPaise)}`
+                      : " this month"}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {cat.subcategories.map((sub) => (
                       <span
-                        key={sub}
+                        key={sub.id}
                         className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] text-slate-600"
                       >
-                        {sub}
+                        {sub.name}
                       </span>
                     ))}
-                  </div>
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full"
-                      style={{ width: `${Math.min(pct, 100)}%`, background: cat.color }}
-                    />
                   </div>
                 </div>
               </div>
             </GlassCard>
           );
         })}
-        <button
-          type="button"
-          className="w-full rounded-2xl border border-dashed border-slate-300 bg-white py-3.5 text-sm font-semibold text-slate-700"
-        >
-          + Create category
-        </button>
+        <div className="flex gap-2">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="New category name"
+            className="flex-1 rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+          />
+          <button
+            type="button"
+            onClick={() => void createCategory()}
+            className="rounded-2xl bg-slate-900 px-4 text-sm font-semibold text-white"
+          >
+            Add
+          </button>
+        </div>
       </ContentSheet>
     </>
   );

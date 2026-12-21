@@ -6,23 +6,20 @@ import { loginSchema } from "@/validators/auth";
 import User from "@/models/User";
 
 export const POST = handle(async (req) => {
-  const { identifier, password } = loginSchema.parse(await req.json());
+  const { mobile, password } = loginSchema.parse(await req.json());
   await connectDB();
 
-  const user = await User.findOne({
-    $or: [{ email: identifier }, { username: identifier }],
-  }).select("+passwordHash");
+  const user = await User.findOne({ mobile }).select("+passwordHash");
 
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-    throw new HttpError(401, "Invalid credentials");
+    throw new HttpError(401, "Invalid mobile or password");
   }
 
   await createSession(user._id.toString());
   return Response.json({
     user: {
       id: user._id,
-      email: user.email,
-      username: user.username,
+      mobile: user.mobile,
       name: user.name,
     },
   });

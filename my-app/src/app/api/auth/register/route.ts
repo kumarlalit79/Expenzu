@@ -1,30 +1,26 @@
 import bcrypt from "bcryptjs";
-import { connectDB } from "../../../../lib/db";
-import { handle } from "../../../../lib/http";
-import { createSession } from "../../../../lib/auth";
-import { registerSchema } from "../../../../validators/auth";
-import User from "../../../../models/User";
-import Category from "../../../../models/Category";
-import PaymentMethod from "../../../../models/PaymentMethod";
-import Settings from "../../../../models/Settings";
-import { seedDefaultsForUser } from "../../../../services/onboarding.service";
+import { connectDB } from "@/lib/db";
+import { handle } from "@/lib/http";
+import { createSession } from "@/lib/auth";
+import { registerSchema } from "@/validators/auth";
+import User from "@/models/User";
+import Category from "@/models/Category";
+import PaymentMethod from "@/models/PaymentMethod";
+import Settings from "@/models/Settings";
+import { seedDefaultsForUser } from "@/services/onboarding.service";
 
 export const POST = handle(async (req) => {
-  const { email, username, password, name } = registerSchema.parse(
-    await req.json(),
-  );
+  const { mobile, password, name } = registerSchema.parse(await req.json());
   await connectDB();
 
-  if (await User.exists({ email }))
+  if (await User.exists({ mobile }))
     return Response.json(
-      { error: "Email already registered" },
+      { error: "Mobile number already registered" },
       { status: 409 },
     );
-  if (await User.exists({ username }))
-    return Response.json({ error: "Username already taken" }, { status: 409 });
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const user = await User.create({ email, username, passwordHash, name });
+  const user = await User.create({ mobile, passwordHash, name });
 
   try {
     await seedDefaultsForUser(user._id);
@@ -43,8 +39,7 @@ export const POST = handle(async (req) => {
     {
       user: {
         id: user._id,
-        email: user.email,
-        username: user.username,
+        mobile: user.mobile,
         name: user.name,
       },
     },

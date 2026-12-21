@@ -1,26 +1,41 @@
+"use client";
+
+import { useState } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Amount } from "@/components/ui/amount";
 import { ArrowDownLeft, ArrowUpRight, TrendingUp } from "lucide-react";
-import { dashboardSummary } from "@/data/dummy";
-import { monthLabel } from "@/data/dummy";
+import { AddTransactionSheet } from "@/components/transactions/add-transaction-sheet";
 
-export function BalanceHero() {
-  const available =
-    dashboardSummary.incomePaise -
-    dashboardSummary.expensesPaise -
-    dashboardSummary.investmentsPaise;
+type Props = {
+  monthLabel: string;
+  remainingPaise: number;
+  monthChangePercent: number;
+  onRefresh?: () => void;
+};
+
+export function BalanceHero({
+  monthLabel,
+  remainingPaise,
+  monthChangePercent,
+  onRefresh,
+}: Props) {
+  const [sheet, setSheet] = useState<"INCOME" | "EXPENSE" | null>(null);
+  const changeLabel =
+    monthChangePercent === 0
+      ? "No change vs last month"
+      : `${monthChangePercent > 0 ? "+" : ""}${monthChangePercent}% expense vs last month`;
 
   return (
     <section className="space-y-4">
       <div>
         <p className="text-sm text-white/70">Available balance · {monthLabel}</p>
         <Amount
-          paise={available}
+          paise={remainingPaise}
           className="mt-1 block text-4xl font-semibold text-white sm:text-[2.75rem]"
         />
         <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
           <TrendingUp className="size-3.5" />
-          {dashboardSummary.monthChangePercent}% vs last month
+          {changeLabel}
         </div>
       </div>
 
@@ -43,6 +58,7 @@ export function BalanceHero() {
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
+          onClick={() => setSheet("INCOME")}
           className="glass-panel flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold text-white transition hover:bg-white/15"
         >
           <ArrowDownLeft className="size-4" />
@@ -50,12 +66,20 @@ export function BalanceHero() {
         </button>
         <button
           type="button"
+          onClick={() => setSheet("EXPENSE")}
           className="glass-panel flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold text-white transition hover:bg-white/15"
         >
           <ArrowUpRight className="size-4" />
           Add expense
         </button>
       </div>
+
+      <AddTransactionSheet
+        open={sheet !== null}
+        defaultType={sheet ?? "EXPENSE"}
+        onClose={() => setSheet(null)}
+        onCreated={onRefresh}
+      />
     </section>
   );
 }

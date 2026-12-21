@@ -10,13 +10,16 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { monthlyComparison } from "@/data/dummy";
 
-export function MonthlyBars() {
+export function MonthlyBars({
+  data,
+}: {
+  data: { month: string; income: number; expense: number }[];
+}) {
   return (
     <div className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={monthlyComparison}>
+        <BarChart data={data}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
           <XAxis dataKey="month" axisLine={false} tickLine={false} />
           <YAxis hide />

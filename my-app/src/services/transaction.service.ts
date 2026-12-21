@@ -3,6 +3,8 @@ import Transaction from "../models/Transaction";
 import Category from "../models/Category";
 import PaymentMethod from "../models/PaymentMethod";
 import { CreateTransactionInput } from "../validators/transaction";
+import { HttpError } from "../lib/http";
+import { toTransactionViews } from "../lib/serialize";
 
 async function assertOwned(
   userId: string,
@@ -13,7 +15,7 @@ async function assertOwned(
     input.categoryId &&
     !(await Category.exists({ _id: input.categoryId, userId: uid }))
   )
-    throw new Error("Invalid category");
+    throw new HttpError(400, "Invalid category");
   if (
     input.subcategoryId &&
     !(await Category.exists({
@@ -22,12 +24,12 @@ async function assertOwned(
       parentId: input.categoryId,
     }))
   )
-    throw new Error("Invalid subcategory");
+    throw new HttpError(400, "Invalid subcategory");
   if (
     input.paymentMethodId &&
     !(await PaymentMethod.exists({ _id: input.paymentMethodId, userId: uid }))
   )
-    throw new Error("Invalid payment method");
+    throw new HttpError(400, "Invalid payment method");
 }
 
 export async function createTransaction(
@@ -84,9 +86,10 @@ export async function listTransactions(
     };
   const limit = Math.min(f.limit ?? 30, 100);
   const skip = ((f.page ?? 1) - 1) * limit;
-  return Transaction.find(filter)
+  const rows = await Transaction.find(filter)
     .sort({ date: -1 })
     .skip(skip)
     .limit(limit)
     .lean();
+  return toTransactionViews(rows);
 }

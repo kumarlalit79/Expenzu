@@ -1,19 +1,19 @@
 import { z } from "zod";
+import { normalizeMobile } from "../lib/mobile";
+
+const mobile = z
+  .string()
+  .min(1)
+  .transform(normalizeMobile)
+  .pipe(z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"));
 
 export const registerSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
-  username: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .min(3)
-    .max(30)
-    .regex(/^[a-z0-9_]+$/, "only letters, numbers and underscore"),
+  mobile,
   password: z.string().min(8).max(100),
   name: z.string().trim().max(60).optional(),
 });
 
 export const loginSchema = z.object({
-  identifier: z.string().trim().toLowerCase().min(1),
+  mobile,
   password: z.string().min(1),
 });

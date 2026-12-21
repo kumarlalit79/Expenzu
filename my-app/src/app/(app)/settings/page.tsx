@@ -1,15 +1,36 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { ContentSheet } from "@/components/layout/content-sheet";
-import { dummyUser, paymentMethods } from "@/data/dummy";
-
-const prefs = [
-  { label: "Currency", value: "INR (₹)" },
-  { label: "Date format", value: "DD MMM YYYY" },
-  { label: "Theme", value: "System (reference UI uses deep blue)" },
-  { label: "Default dashboard month", value: "Current month" },
-];
+import { useUser } from "@/components/providers/user-provider";
+import { api } from "@/lib/api-client";
+import type { PaymentMethodItem } from "@/types/finance";
 
 export default function SettingsPage() {
+  const { user, refresh } = useUser();
+  const router = useRouter();
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethodItem[]>([]);
+
+  useEffect(() => {
+    void api<{ items: PaymentMethodItem[] }>("/api/payment-methods").then(
+      (r) => setPaymentMethods(r.items),
+    );
+  }, []);
+
+  async function logout() {
+    await api("/api/auth/logout", { method: "POST" });
+    await refresh();
+    router.replace("/login");
+  }
+
+  const prefs = [
+    { label: "Currency", value: "INR (₹)" },
+    { label: "Date format", value: "DD/MM/YYYY" },
+    { label: "Theme", value: "System" },
+  ];
+
   return (
     <>
       <AppHeader title="Settings" subtitle="Profile & preferences" light showBack backHref="/more" />
@@ -18,9 +39,12 @@ export default function SettingsPage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Profile
           </p>
-          <p className="mt-2 text-lg font-semibold text-slate-900">{dummyUser.name}</p>
-          <p className="text-sm text-slate-600">@{dummyUser.username}</p>
-          <p className="text-sm text-slate-600">{dummyUser.email}</p>
+          <p className="mt-2 text-lg font-semibold text-slate-900">
+            {user?.name || "Expenzu user"}
+          </p>
+          <p className="text-sm text-slate-600">
+            {user?.mobile ? `+91 ${user.mobile}` : ""}
+          </p>
         </section>
 
         <section>
@@ -47,9 +71,7 @@ export default function SettingsPage() {
                 key={pm.id}
                 className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3"
               >
-                <span className="font-medium text-slate-900">
-                  {pm.icon} {pm.name}
-                </span>
+                <span className="font-medium text-slate-900">{pm.name}</span>
                 <span className="text-xs text-slate-500">{pm.usagePercent}% usage</span>
               </li>
             ))}
@@ -59,15 +81,10 @@ export default function SettingsPage() {
         <div className="grid gap-2">
           <button
             type="button"
+            onClick={() => void logout()}
             className="rounded-2xl border border-slate-200 bg-white py-3 text-sm font-semibold text-slate-800"
           >
-            Export data (CSV)
-          </button>
-          <button
-            type="button"
-            className="rounded-2xl bg-red-50 py-3 text-sm font-semibold text-red-700"
-          >
-            Delete account
+            Sign out
           </button>
         </div>
       </ContentSheet>

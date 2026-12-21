@@ -2,7 +2,7 @@
 
 import { Bell, ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { dummyUser } from "@/data/dummy";
+import { useUser } from "@/components/providers/user-provider";
 import { cn } from "@/lib/cn";
 
 type AppHeaderProps = {
@@ -22,6 +22,11 @@ export function AppHeader({
   light = false,
   className,
 }: AppHeaderProps) {
+  const { user, initials } = useUser();
+  const displayName =
+    user?.name?.trim() ||
+    (user?.mobile ? `+91 ${user.mobile}` : "Your account");
+
   return (
     <header
       className={cn(
@@ -45,7 +50,7 @@ export function AppHeader({
           </Link>
         ) : (
           <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-sm font-semibold text-white shadow-lg">
-            {dummyUser.avatarInitials}
+            {initials}
           </div>
         )}
         <div className="min-w-0">
@@ -65,7 +70,7 @@ export function AppHeader({
               light ? "text-white" : "text-slate-900",
             )}
           >
-            {title ?? dummyUser.name.split(" ")[0]}
+            {title ?? displayName.split(" ")[0]}
           </h1>
           {subtitle ? (
             <p

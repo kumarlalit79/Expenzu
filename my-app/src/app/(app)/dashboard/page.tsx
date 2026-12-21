@@ -1,3 +1,6 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/app-header";
 import { ContentSheet } from "@/components/layout/content-sheet";
@@ -7,28 +10,58 @@ import { TransactionRow } from "@/components/transactions/transaction-row";
 import { CategoryDonut } from "@/components/charts/category-donut";
 import { SpendingTrendChart } from "@/components/charts/spending-trend-chart";
 import { GlassCard } from "@/components/ui/glass-card";
-import { Amount } from "@/components/ui/amount";
-import {
-  categorySpending,
-  dashboardSummary,
-  recentTransactions,
-  bills,
-  emis,
-} from "@/data/dummy";
-import { formatINR } from "@/lib/money";
 import { ChevronRight } from "lucide-react";
+import { api } from "@/lib/api-client";
+import { formatINR } from "@/lib/money";
+import type { DashboardPayload } from "@/types/finance";
 
 export default function DashboardPage() {
-  const upcomingBills = bills.filter((b) => b.status !== "PAID").length;
-  const nextEmi = emis[0];
+  const [data, setData] = useState<DashboardPayload | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await api<DashboardPayload>("/api/dashboard");
+      setData(res);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const summary = data?.summary;
 
   return (
     <>
-      <AppHeader title="Dashboard" subtitle="December overview" light />
-      <BalanceHero />
+      <AppHeader
+        title="Dashboard"
+        subtitle={data?.monthLabel ?? "Loading…"}
+        light
+      />
+      {summary ? (
+        <BalanceHero
+          monthLabel={data!.monthLabel}
+          remainingPaise={summary.remainingPaise}
+          monthChangePercent={summary.monthChangePercent}
+          onRefresh={load}
+        />
+      ) : (
+        <p className="text-white/70">{loading ? "Loading…" : "No data"}</p>
+      )}
 
       <ContentSheet className="space-y-6">
-        <StatGrid />
+        {summary ? (
+          <StatGrid
+            incomePaise={summary.incomePaise}
+            expensesPaise={summary.expensesPaise}
+            investmentsPaise={summary.investmentsPaise}
+            savingsPaise={summary.savingsPaise}
+          />
+        ) : null}
 
         <div className="grid gap-4 lg:grid-cols-2">
           <GlassCard variant="surface" className="p-4">
@@ -38,9 +71,9 @@ export default function DashboardPage() {
                 See all
               </Link>
             </div>
-            <CategoryDonut />
+            <CategoryDonut data={data?.categorySpending ?? []} />
             <ul className="mt-2 space-y-2">
-              {categorySpending.slice(0, 4).map((cat) => (
+              {(data?.categorySpending ?? []).slice(0, 4).map((cat) => (
                 <li key={cat.name} className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-2 text-slate-600">
                     <span
@@ -58,29 +91,14 @@ export default function DashboardPage() {
           </GlassCard>
 
           <GlassCard variant="surface" className="p-4">
-            <h2 className="font-semibold text-slate-900">Weekly spending</h2>
-            <SpendingTrendChart />
+            <h2 className="font-semibold text-slate-900">Recent spending</h2>
+            <SpendingTrendChart data={data?.spendingTrend ?? []} />
           </GlassCard>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <GlassCard variant="surface" className="p-4">
-            <p className="text-xs text-slate-500">Outstanding debt</p>
-            <Amount
-              paise={dashboardSummary.debtOutstandingPaise}
-              className="mt-1 block text-lg font-semibold"
-            />
-          </GlassCard>
-          <GlassCard variant="surface" className="p-4">
-            <p className="text-xs text-slate-500">Upcoming bills</p>
-            <p className="mt-1 text-lg font-semibold text-slate-900">{upcomingBills}</p>
-          </GlassCard>
-          <GlassCard variant="surface" className="p-4">
-            <p className="text-xs text-slate-500">Next EMI</p>
-            <p className="mt-1 text-sm font-semibold text-slate-900">{nextEmi.name}</p>
-            <p className="text-xs text-slate-500">{formatINR(nextEmi.monthlyEmiPaise)}</p>
-          </GlassCard>
-        </div>
+        <p className="text-center text-xs text-slate-500">
+          Bills, EMI, and debt tracking arrive in the next phase.
+        </p>
 
         <div>
           <div className="mb-3 flex items-center justify-between">
@@ -94,18 +112,21 @@ export default function DashboardPage() {
             </Link>
           </div>
           <ul className="space-y-2.5">
-            {recentTransactions.map((tx) => (
+            {(data?.recentTransactions ?? []).map((tx) => (
               <li key={tx.id}>
                 <TransactionRow
                   title={tx.title}
                   category={tx.category}
                   date={tx.date}
                   amountPaise={tx.amountPaise}
-                  type={tx.type}
+                  type={tx.type as "INCOME" | "EXPENSE" | "INVESTMENT"}
                   paymentMethod={tx.paymentMethod}
                 />
               </li>
             ))}
+            {!data?.recentTransactions?.length ? (
+              <li className="text-sm text-slate-500">No transactions yet.</li>
+            ) : null}
           </ul>
         </div>
       </ContentSheet>

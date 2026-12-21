@@ -18,10 +18,10 @@ export default function LandingPage() {
         </p>
         <div className="mt-8 flex items-center gap-3">
           <Link
-            href="/dashboard"
+            href="/login"
             className="inline-flex flex-1 items-center justify-center rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 transition hover:bg-white/90"
           >
-            Open app
+            Get started
           </Link>
           <Link
             href="/login"
@@ -32,7 +32,7 @@ export default function LandingPage() {
           </Link>
         </div>
         <p className="mt-6 text-center text-xs text-white/50">
-          UI preview with dummy data · backend wiring next
+          Sign in with your mobile number to track real data.
         </p>
       </main>
     </div>

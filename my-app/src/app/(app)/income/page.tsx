@@ -1,12 +1,32 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { ContentSheet } from "@/components/layout/content-sheet";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Amount } from "@/components/ui/amount";
-import { dashboardSummary } from "@/data/dummy";
-import { allTransactions } from "@/data/dummy";
+import { AddTransactionSheet } from "@/components/transactions/add-transaction-sheet";
+import { api } from "@/lib/api-client";
+import type { DashboardPayload } from "@/types/finance";
+import type { TransactionView } from "@/types/transaction";
 
 export default function IncomePage() {
-  const incomes = allTransactions.filter((t) => t.type === "INCOME");
+  const [summary, setSummary] = useState<DashboardPayload["summary"] | null>(null);
+  const [incomes, setIncomes] = useState<TransactionView[]>([]);
+  const [addOpen, setAddOpen] = useState(false);
+
+  const load = useCallback(async () => {
+    const [dash, tx] = await Promise.all([
+      api<DashboardPayload>("/api/dashboard"),
+      api<{ items: TransactionView[] }>("/api/transactions?type=INCOME&limit=50"),
+    ]);
+    setSummary(dash.summary);
+    setIncomes(tx.items);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   return (
     <>
@@ -22,7 +42,7 @@ export default function IncomePage() {
           <GlassCard variant="surface" className="p-4">
             <p className="text-xs text-slate-500">Received</p>
             <Amount
-              paise={dashboardSummary.incomePaise}
+              paise={summary?.incomePaise ?? 0}
               type="INCOME"
               className="mt-1 block text-xl font-semibold"
             />
@@ -30,7 +50,7 @@ export default function IncomePage() {
           <GlassCard variant="surface" className="p-4">
             <p className="text-xs text-slate-500">Expected</p>
             <Amount
-              paise={dashboardSummary.expectedIncomePaise}
+              paise={summary?.expectedIncomePaise ?? 0}
               className="mt-1 block text-xl font-semibold"
             />
           </GlassCard>
@@ -50,11 +70,18 @@ export default function IncomePage() {
         </ul>
         <button
           type="button"
+          onClick={() => setAddOpen(true)}
           className="w-full rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white"
         >
           Add income
         </button>
       </ContentSheet>
+      <AddTransactionSheet
+        open={addOpen}
+        defaultType="INCOME"
+        onClose={() => setAddOpen(false)}
+        onCreated={load}
+      />
     </>
   );
 }

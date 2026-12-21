@@ -2,20 +2,12 @@ import { Schema, model, models, InferSchemaType } from "mongoose";
 
 const UserSchema = new Schema(
   {
-    email: {
+    mobile: {
       type: String,
       required: true,
       unique: true,
-      lowercase: true,
       trim: true,
-    },
-    username: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-      minlength: 3,
+      match: /^[6-9]\d{9}$/,
     },
     passwordHash: { type: String, required: true, select: false },
     name: { type: String, trim: true },

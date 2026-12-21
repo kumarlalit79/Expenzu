@@ -1,43 +1,28 @@
 import { cookies } from "next/headers";
-import { SignJWT, jwtVerify } from "jose";
 import { HttpError } from "../lib/http";
-
-const COOKIE = "expenzu_session";
-const MAX_AGE = 60 * 60 * 24 * 7;
-
-function secret() {
-  const s = process.env.AUTH_SECRET;
-  if (!s || s.length < 32)
-    throw new Error("AUTH_SECRET must be set (32+ chars) in .env.local");
-  return new TextEncoder().encode(s);
-}
+import {
+  SESSION_COOKIE,
+  SESSION_MAX_AGE,
+  signSessionToken,
+  verifySessionToken,
+} from "./session";
 
 export async function createSession(userId: string) {
-  const token = await new SignJWT({})
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(userId)
-    .setIssuedAt()
-    .setExpirationTime(`${MAX_AGE}s`)
-    .sign(secret());
+  const token = await signSessionToken(userId);
 
-  (await cookies()).set(COOKIE, token, {
+  (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: MAX_AGE,
+    maxAge: SESSION_MAX_AGE,
   });
 }
 
 export async function getSessionUserId(): Promise<string | null> {
-  const token = (await cookies()).get(COOKIE)?.value;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  try {
-    const { payload } = await jwtVerify(token, secret());
-    return payload.sub ?? null;
-  } catch {
-    return null;
-  }
+  return verifySessionToken(token);
 }
 
 export async function requireUserId() {
@@ -47,5 +32,5 @@ export async function requireUserId() {
 }
 
 export async function destroySession() {
-  (await cookies()).delete(COOKIE);
+  (await cookies()).delete(SESSION_COOKIE);
 }
