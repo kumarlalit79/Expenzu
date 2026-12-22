@@ -21,6 +21,8 @@ export function GlassCard({
         variant === "surface" && "surface-card",
         className,
       )}
+        className,
+      )}
     >
       {children}
     </div>

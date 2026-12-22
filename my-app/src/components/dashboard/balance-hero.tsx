@@ -19,7 +19,22 @@ export function BalanceHero({
   monthChangePercent,
   onRefresh,
 }: Props) {
-  const [sheet, setSheet] = useState<"INCOME" | "EXPENSE" | null>(null);
+  const [sheet, setSheet] = useState<
+    "INCOME" | "EXPENSE" | "INVESTMENT" | "SAVINGS" | null
+  >(null);
+
+  const sheetLockType =
+    sheet === "INCOME" || sheet === "EXPENSE"
+      ? sheet
+      : sheet === "INVESTMENT" || sheet === "SAVINGS"
+        ? "INVESTMENT"
+        : undefined;
+  const sheetInvestmentBucket =
+    sheet === "SAVINGS"
+      ? "SAVINGS"
+      : sheet === "INVESTMENT"
+        ? "INVESTMENT"
+        : undefined;
   const changeLabel =
     monthChangePercent === 0
       ? "No change vs last month"
@@ -52,7 +67,7 @@ export function BalanceHero({
               spending, and investments this month.
             </p>
           </div>
-          <div className="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-bold tracking-widest text-slate-900">
+        <button
             INR
           </div>
         </div>
@@ -75,12 +90,29 @@ export function BalanceHero({
           <ArrowUpRight className="size-4" />
           Add expense
         </button>
+        <button
+          type="button"
+          onClick={() => setSheet("INVESTMENT")}
+          className="glass-panel flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold text-white transition hover:bg-white/15"
+        >
+          <LineChart className="size-4" />
+          Add investment
+        </button>
+        <button
+          type="button"
+          onClick={() => setSheet("SAVINGS")}
+          className="glass-panel flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold text-white transition hover:bg-white/15"
+        >
+          <PiggyBank className="size-4" />
+          Add savings
+        </button>
       </div>
 
       <AddTransactionSheet
         open={sheet !== null}
-        defaultType={sheet ?? "EXPENSE"}
-        lockType={sheet ?? undefined}
+        defaultType={sheetLockType ?? "EXPENSE"}
+        lockType={sheetLockType}
+        investmentBucket={sheetInvestmentBucket}
         onClose={() => setSheet(null)}
         onCreated={onRefresh}
       />
