@@ -5,10 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { PasswordField } from "@/components/ui/password-field";
+import { glassField } from "@/components/ui/field-classes";
 import { api, ApiError } from "@/lib/api-client";
-
-const authInput =
-  "w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none placeholder:text-white/40";
 
 export default function LoginPage() {
   return (
@@ -64,7 +62,7 @@ function LoginForm() {
                 autoComplete="tel"
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
-                className="mt-1.5 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none placeholder:text-white/40"
+                className={glassField("mt-1.5")}
                 placeholder="9876543210"
               />
             </label>
@@ -77,7 +75,7 @@ function LoginForm() {
                 onChange={setPassword}
                 placeholder="••••••••"
                 className="mt-1.5"
-                inputClassName={authInput}
+                inputClassName={glassField()}
               />
             </label>
             {error ? <p className="text-sm text-red-300">{error}</p> : null}

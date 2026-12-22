@@ -8,9 +8,9 @@ export function MvpPlaceholder({
   description?: string;
 }) {
   return (
-    <GlassCard variant="surface" className="p-6 text-center">
-      <p className="font-semibold text-slate-900">{title}</p>
-      <p className="mt-2 text-sm text-slate-600">{description}</p>
+    <GlassCard variant="surface" className="p-6 text-center text-white">
+      <p className="font-semibold">{title}</p>
+      <p className="mt-2 text-sm text-white/70">{description}</p>
     </GlassCard>
   );
 }

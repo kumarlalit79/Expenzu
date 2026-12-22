@@ -137,3 +137,19 @@ body {
 .animate-float-soft {
   animation: float-soft 4s ease-in-out infinite;
 }
+
+.field-light:-webkit-autofill,
+.field-light:-webkit-autofill:hover,
+.field-light:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: #0f172a;
+  caret-color: #0f172a;
+}
+
+.field-glass:-webkit-autofill,
+.field-glass:-webkit-autofill:hover,
+.field-glass:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px rgba(15, 23, 42, 0.35) inset;
+  -webkit-text-fill-color: #f8fafc;
+  caret-color: #f8fafc;
+}

@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { PasswordField } from "@/components/ui/password-field";
+import { glassField } from "@/components/ui/field-classes";
 import { api, ApiError } from "@/lib/api-client";
-
-const authInput =
-  "mt-1.5 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none placeholder:text-white/40";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -53,7 +51,7 @@ export default function RegisterPage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className={authInput}
+                className={glassField("mt-1.5")}
                 placeholder="Your name"
               />
             </label>
@@ -65,7 +63,7 @@ export default function RegisterPage() {
                 autoComplete="tel"
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
-                className={authInput}
+                className={glassField("mt-1.5")}
                 placeholder="9876543210"
               />
             </label>
@@ -79,7 +77,7 @@ export default function RegisterPage() {
                 onChange={setPassword}
                 placeholder="At least 8 characters"
                 className="mt-1.5"
-                inputClassName={authInput}
+                inputClassName={glassField()}
               />
             </label>
             {error ? <p className="text-sm text-red-300">{error}</p> : null}

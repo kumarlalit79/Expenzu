@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api-client";
 import { currentMonthName } from "@/lib/month-label";
+import { lightField } from "@/components/ui/field-classes";
 import type { CategoryItem, PaymentMethodItem } from "@/types/finance";
 
 type TxType = "INCOME" | "EXPENSE" | "INVESTMENT";
@@ -13,6 +14,8 @@ type Props = {
   defaultType?: TxType;
   /** When set, user cannot switch type (e.g. Add income from dashboard). */
   lockType?: TxType;
+  /** Pre-select savings vs invest when opening for INVESTMENT. */
+  investmentBucket?: "SAVINGS" | "INVESTMENT";
   onCreated?: () => void;
 };
 
@@ -39,6 +42,7 @@ export function AddTransactionSheet({
   onClose,
   defaultType = "EXPENSE",
   lockType,
+  investmentBucket,
   onCreated,
 }: Props) {
   const [type, setType] = useState<TxType>(lockType ?? defaultType);
@@ -58,6 +62,7 @@ export function AddTransactionSheet({
   useEffect(() => {
     if (!open) return;
     setType(lockType ?? defaultType);
+    setSavingsPot(investmentBucket === "SAVINGS");
     setError(null);
     setPaymentMethodId("");
     void (async () => {
@@ -68,7 +73,7 @@ export function AddTransactionSheet({
       setCategories(catRes.items);
       setPaymentMethods(pmRes.items);
     })();
-  }, [open, defaultType, lockType]);
+  }, [open, defaultType, lockType, investmentBucket]);
 
   useEffect(() => {
     if (!open || !categories.length) return;
@@ -190,7 +195,7 @@ export function AddTransactionSheet({
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-3"
+            className={lightField("mt-1")}
             placeholder={TITLE_HINT[activeType]}
           />
         </label>
@@ -201,7 +206,7 @@ export function AddTransactionSheet({
             inputMode="decimal"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-3"
+            className={lightField("mt-1")}
             placeholder="0.00"
           />
         </label>
@@ -223,7 +228,7 @@ export function AddTransactionSheet({
                   }
                 }
               }}
-              className="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-3"
+              className={lightField("mt-1")}
             >
               {list.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -243,7 +248,7 @@ export function AddTransactionSheet({
             <select
               value={paymentMethodId}
               onChange={(e) => setPaymentMethodId(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-3"
+              className={lightField("mt-1")}
             >
               <option value="">—</option>
               {paymentMethods.map((p) => (
@@ -260,7 +265,7 @@ export function AddTransactionSheet({
             <select
               value={classification}
               onChange={(e) => setClassification(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-3"
+              className={lightField("mt-1")}
             >
               <option value="">—</option>
               <option value="NEED">Need</option>

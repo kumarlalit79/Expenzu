@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Amount } from "@/components/ui/amount";
-import { ArrowDownLeft, ArrowUpRight, TrendingUp } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  LineChart,
+  PiggyBank,
+  TrendingUp,
+} from "lucide-react";
 import { AddTransactionSheet } from "@/components/transactions/add-transaction-sheet";
 
 type Props = {
@@ -67,7 +73,7 @@ export function BalanceHero({
               spending, and investments this month.
             </p>
           </div>
-        <button
+          <div className="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-bold tracking-widest text-slate-900">
             INR
           </div>
         </div>

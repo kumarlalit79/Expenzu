@@ -4,9 +4,12 @@ import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { ContentSheet } from "@/components/layout/content-sheet";
 import { GlassCard } from "@/components/ui/glass-card";
+import { lightField, lightFieldSm } from "@/components/ui/field-classes";
 import { formatINR } from "@/lib/money";
 import { api } from "@/lib/api-client";
 import type { BudgetPayload } from "@/types/finance";
+
+const card = "p-4 text-white";
 
 export default function BudgetPage() {
   const [budget, setBudget] = useState<BudgetPayload | null>(null);
@@ -83,31 +86,36 @@ export default function BudgetPage() {
         light
       />
       <ContentSheet className="space-y-4">
-        <GlassCard variant="surface" className="border-sky-100 bg-sky-50/80 p-4 text-sm text-slate-700">
-          <p className="font-semibold text-slate-900">Simple example</p>
+        <GlassCard
+          variant="surface"
+          className={`${card} border-sky-400/25 bg-sky-500/10 text-sm text-white/80`}
+        >
+          <p className="font-semibold text-white">Simple example</p>
           <p className="mt-2 leading-relaxed">
-            You earn <strong>₹70,000</strong> in December. You decide:{" "}
-            <strong>₹35,000</strong> for needs (rent, food),{" "}
-            <strong>₹21,000</strong> for wants, <strong>₹7,000</strong> to invest,{" "}
-            <strong>₹7,000</strong> to savings. When you add expenses and tag{" "}
-            <em>Need</em> or <em>Want</em>, this page shows how much you have used
-            vs your plan. Investments and savings you record separately count in
+            You earn <strong className="text-white">₹70,000</strong> in December. You
+            decide: <strong className="text-white">₹35,000</strong> for needs (rent,
+            food), <strong className="text-white">₹21,000</strong> for wants,{" "}
+            <strong className="text-white">₹7,000</strong> to invest,{" "}
+            <strong className="text-white">₹7,000</strong> to savings. When you add
+            expenses and tag <em className="text-sky-200">Need</em> or{" "}
+            <em className="text-sky-200">Want</em>, this page shows how much you have
+            used vs your plan. Investments and savings you record separately count in
             their rows.
           </p>
         </GlassCard>
 
-        <GlassCard variant="surface" className="p-5">
-          <p className="text-sm font-medium text-slate-800">
+        <GlassCard variant="surface" className={`${card} p-5`}>
+          <p className="text-sm font-medium text-white">
             Step 1 · Expected income this month (₹)
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-white/60">
             Usually your salary — use Income → Add income for what you actually received.
           </p>
           <div className="mt-3 flex gap-2">
             <input
               value={salaryInput}
               onChange={(e) => setSalaryInput(e.target.value)}
-              className="flex-1 rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-3"
+              className={lightField("flex-1")}
               inputMode="decimal"
               placeholder="70000"
             />
@@ -115,14 +123,14 @@ export default function BudgetPage() {
               type="button"
               onClick={() => void saveAll("50-30-20")}
               disabled={saving}
-              className="shrink-0 rounded-2xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700"
+              className="shrink-0 rounded-2xl border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-60"
             >
               50/30/20
             </button>
           </div>
         </GlassCard>
 
-        <p className="text-sm font-medium text-slate-800">
+        <p className="text-sm font-medium text-white/85">
           Step 2 · Monthly caps per bucket (₹)
         </p>
 
@@ -134,11 +142,11 @@ export default function BudgetPage() {
           const exceeded = slot.spentPaise > targetPaise && targetPaise > 0;
           const noTarget = targetPaise === 0;
           return (
-            <GlassCard key={slot.key} variant="surface" className="p-4">
+            <GlassCard key={slot.key} variant="surface" className={card}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-slate-900">{slot.label}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="font-semibold text-white">{slot.label}</p>
+                  <p className="text-xs text-white/60">
                     Spent {formatINR(slot.spentPaise)}
                     {targetPaise
                       ? ` · cap ${formatINR(targetPaise)}`
@@ -149,7 +157,7 @@ export default function BudgetPage() {
                     onChange={(e) =>
                       setTargets((t) => ({ ...t, [slot.key]: e.target.value }))
                     }
-                    className="mt-2 w-full rounded-xl border border-slate-200/80 bg-white/90 px-3 py-2 text-sm"
+                    className={lightFieldSm("mt-2")}
                     inputMode="decimal"
                     placeholder="Monthly limit ₹"
                   />
@@ -157,17 +165,17 @@ export default function BudgetPage() {
                 <span
                   className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
                     exceeded
-                      ? "bg-red-100 text-red-700"
+                      ? "bg-red-500/20 text-red-300"
                       : noTarget
-                        ? "bg-slate-100 text-slate-500"
-                        : "bg-emerald-50 text-emerald-700"
+                        ? "bg-white/10 text-white/55"
+                        : "bg-emerald-500/20 text-emerald-300"
                   }`}
                 >
                   {exceeded ? "Over" : noTarget ? "Set cap" : `${pct}%`}
                 </span>
               </div>
               {!noTarget ? (
-                <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-200/80">
+                <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10">
                   <div
                     className="h-full rounded-full transition-all"
                     style={{
@@ -185,17 +193,18 @@ export default function BudgetPage() {
           type="button"
           onClick={() => void saveAll()}
           disabled={saving}
-          className="w-full rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white"
+          className="w-full rounded-2xl bg-white py-3.5 text-sm font-semibold text-slate-900 disabled:opacity-60"
         >
           {saving ? "Saving…" : "Save budget plan"}
         </button>
 
-        <GlassCard variant="surface" className="p-4 text-sm text-slate-600">
-          <p className="font-medium text-slate-900">Where to record savings?</p>
+        <GlassCard variant="surface" className={`${card} text-sm text-white/75`}>
+          <p className="font-medium text-white">Where to record savings?</p>
           <p className="mt-2 leading-relaxed">
-            Use <strong>Add investment</strong> on Transactions and choose{" "}
-            <strong>Savings</strong> (not stocks/MF) when moving money to a savings
-            pot. Full savings <em>goals</em> are coming in the next phase.
+            Use <strong className="text-white">Add investment</strong> on Transactions
+            and choose <strong className="text-white">Savings</strong> (not stocks/MF)
+            when moving money to a savings pot. Full savings{" "}
+            <em className="text-white/90">goals</em> are coming in the next phase.
           </p>
         </GlassCard>
       </ContentSheet>

@@ -7,6 +7,7 @@ import { TransactionRow } from "@/components/transactions/transaction-row";
 import { AddTransactionSheet } from "@/components/transactions/add-transaction-sheet";
 import { api } from "@/lib/api-client";
 import type { TransactionView } from "@/types/transaction";
+import { lightField } from "@/components/ui/field-classes";
 import { Search } from "lucide-react";
 
 const filters = ["All", "Income", "Expense", "Investment"] as const;
@@ -53,7 +54,9 @@ export default function TransactionsPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search title or category"
-            className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm outline-none ring-blue-500/30 placeholder:text-slate-400 focus:ring-2"
+            className={lightField(
+              "py-3 pl-10 pr-4 text-sm ring-blue-500/30 focus:ring-2",
+            )}
           />
         </div>
         <div className="scrollbar-hide mb-5 flex gap-2 overflow-x-auto pb-1">

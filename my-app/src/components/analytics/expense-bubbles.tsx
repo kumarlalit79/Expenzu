@@ -44,7 +44,7 @@ export function ExpenseBubbles({ items }: { items: Bubble[] }) {
 export function ExpenseBubbleSummary({ items }: { items: Bubble[] }) {
   const total = items.reduce((sum, c) => sum + c.amountPaise, 0);
   if (!items.length) {
-    return <p className="text-sm text-slate-500">No subcategory spending yet.</p>;
+    return <p className="text-sm text-white/55">No subcategory spending yet.</p>;
   }
 
   return (
