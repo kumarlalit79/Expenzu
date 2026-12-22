@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { api } from "@/lib/api-client";
 import { currentMonthName } from "@/lib/month-label";
 import { lightField } from "@/components/ui/field-classes";
@@ -56,6 +57,9 @@ export function AddTransactionSheet({
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethodItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   const activeType = lockType ?? type;
 
@@ -106,7 +110,16 @@ export function AddTransactionSheet({
     return "Add expense";
   }, [activeType]);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  if (!open || !mounted) return null;
 
   const expenseCategories = categories.filter((c) => c.kind === "EXPENSE");
   const incomeCategories = categories.filter((c) => c.kind === "INCOME");
@@ -156,8 +169,13 @@ export function AddTransactionSheet({
     }
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-4 sm:items-center">
+  const sheet = (
+    <div
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/50 p-4 pb-[calc(6rem+var(--safe-bottom))] sm:items-center sm:pb-4 lg:pb-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-transaction-title"
+    >
       <button
         type="button"
         className="absolute inset-0"
@@ -166,9 +184,15 @@ export function AddTransactionSheet({
       />
       <form
         onSubmit={submit}
-        className="relative z-10 w-full max-w-md rounded-3xl bg-white p-5 shadow-xl"
+        className="relative z-10 flex max-h-[min(88dvh,calc(100dvh-7rem-var(--safe-bottom)))] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-xl sm:max-h-[min(90dvh,40rem)]"
       >
-        <h2 className="text-lg font-semibold text-slate-900">{heading}</h2>
+        <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 pb-2">
+        <h2
+          id="add-transaction-title"
+          className="text-lg font-semibold text-slate-900"
+        >
+          {heading}
+        </h2>
 
         {!lockType ? (
           <div className="mt-4 flex gap-2">
@@ -300,17 +324,21 @@ export function AddTransactionSheet({
             </button>
           </div>
         ) : null}
+        </div>
 
-        {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
-
-        <button
-          type="submit"
-          disabled={saving}
-          className="mt-5 w-full rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white disabled:opacity-60"
-        >
-          {saving ? "Saving…" : "Save"}
-        </button>
+        <div className="shrink-0 border-t border-slate-100 bg-white p-5 pt-3">
+          {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white disabled:opacity-60"
+          >
+            {saving ? "Saving…" : "Save"}
+          </button>
+        </div>
       </form>
     </div>
   );
+
+  return createPortal(sheet, document.body);
 }
