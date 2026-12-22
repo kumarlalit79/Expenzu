@@ -8,16 +8,23 @@ import { formatINR } from "@/lib/money";
 import { api } from "@/lib/api-client";
 import { lightField } from "@/components/ui/field-classes";
 import type { CategoryItem } from "@/types/finance";
+import { SkeletonCategoryCards } from "@/components/ui/skeleton";
 
 const card = "p-4 text-white";
 
 export default function CategoriesPage() {
   const [items, setItems] = useState<CategoryItem[]>([]);
   const [name, setName] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const res = await api<{ items: CategoryItem[] }>("/api/categories");
-    setItems(res.items.filter((c) => c.kind === "EXPENSE"));
+    setLoading(true);
+    try {
+      const res = await api<{ items: CategoryItem[] }>("/api/categories");
+      setItems(res.items.filter((c) => c.kind === "EXPENSE"));
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -45,6 +52,7 @@ export default function CategoriesPage() {
         backHref="/more"
       />
       <ContentSheet className="space-y-3">
+        {loading && items.length === 0 ? <SkeletonCategoryCards /> : null}
         {items.map((cat) => {
           const budget = cat.budgetPaise || 1;
           const pct = cat.budgetPaise

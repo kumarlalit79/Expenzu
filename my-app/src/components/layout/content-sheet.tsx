@@ -11,7 +11,7 @@ export function ContentSheet({
   return (
     <section
       className={cn(
-        "content-sheet -mx-4 mt-5 px-4 pb-8 pt-2 sm:-mx-5 sm:px-5 lg:mx-0 lg:pb-10",
+        "content-sheet -mx-4 mt-6 px-4 pb-8 pt-3 sm:-mx-5 sm:mt-7 sm:px-5 lg:mx-0 lg:pb-10",
         className,
       )}
     >

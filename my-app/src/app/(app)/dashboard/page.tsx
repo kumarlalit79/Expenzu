@@ -10,6 +10,10 @@ import { TransactionRow } from "@/components/transactions/transaction-row";
 import { CategoryDonut } from "@/components/charts/category-donut";
 import { SpendingTrendChart } from "@/components/charts/spending-trend-chart";
 import { GlassCard } from "@/components/ui/glass-card";
+import {
+  SkeletonBalanceHero,
+  SkeletonDashboardBody,
+} from "@/components/ui/skeleton";
 import { ChevronRight } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { formatINR } from "@/lib/money";
@@ -41,11 +45,13 @@ export default function DashboardPage() {
     <>
       <AppHeader
         title="Dashboard"
-        subtitle={data?.monthLabel ?? "Loading…"}
+        subtitle={data?.monthLabel ?? (loading ? "…" : undefined)}
         showGreeting
         light
       />
-      {summary ? (
+      {loading && !data ? (
+        <SkeletonBalanceHero />
+      ) : summary ? (
         <BalanceHero
           monthLabel={data!.monthLabel}
           remainingPaise={summary.remainingPaise}
@@ -53,10 +59,14 @@ export default function DashboardPage() {
           onRefresh={load}
         />
       ) : (
-        <p className="text-white/70">{loading ? "Loading…" : "No data"}</p>
+        <p className="text-white/70">No data</p>
       )}
 
       <ContentSheet className="space-y-6">
+        {loading && !data ? (
+          <SkeletonDashboardBody />
+        ) : null}
+
         {summary ? (
           <StatGrid
             incomePaise={summary.incomePaise}
@@ -66,6 +76,7 @@ export default function DashboardPage() {
           />
         ) : null}
 
+        {summary ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <GlassCard variant="surface" className={card}>
             <div className="mb-3 flex items-center justify-between">
@@ -98,11 +109,15 @@ export default function DashboardPage() {
             <SpendingTrendChart data={data?.spendingTrend ?? []} tone="dark" />
           </GlassCard>
         </div>
+        ) : null}
 
+        {!loading || summary ? (
         <p className="text-center text-xs text-white/45">
           Bills, EMI, and debt tracking arrive in the next phase.
         </p>
+        ) : null}
 
+        {summary ? (
         <div>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-white">Recent transactions</h2>
@@ -133,6 +148,7 @@ export default function DashboardPage() {
             ) : null}
           </ul>
         </div>
+        ) : null}
       </ContentSheet>
     </>
   );

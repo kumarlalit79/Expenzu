@@ -9,6 +9,7 @@ import { api } from "@/lib/api-client";
 import type { TransactionView } from "@/types/transaction";
 import { lightField } from "@/components/ui/field-classes";
 import { Search } from "lucide-react";
+import { SkeletonTransactionRows } from "@/components/ui/skeleton";
 
 const filters = ["All", "Income", "Expense", "Investment"] as const;
 
@@ -17,8 +18,11 @@ export default function TransactionsPage() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [addOpen, setAddOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
+    try {
     const q = query.trim();
     const type =
       filter === "Income"
@@ -35,6 +39,9 @@ export default function TransactionsPage() {
       `/api/transactions?${params}`,
     );
     setItems(res.items);
+    } finally {
+      setLoading(false);
+    }
   }, [filter, query]);
 
   useEffect(() => {
@@ -82,6 +89,9 @@ export default function TransactionsPage() {
         >
           + Add transaction
         </button>
+        {loading && visible.length === 0 ? (
+          <SkeletonTransactionRows count={8} tone="light" />
+        ) : (
         <ul className="space-y-2.5">
           {visible.map((tx) => (
             <li key={tx.id}>
@@ -99,6 +109,7 @@ export default function TransactionsPage() {
             <li className="text-sm text-slate-500">No transactions found.</li>
           ) : null}
         </ul>
+        )}
       </ContentSheet>
       <AddTransactionSheet
         open={addOpen}

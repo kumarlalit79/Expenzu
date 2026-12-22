@@ -7,16 +7,18 @@ import { ContentSheet } from "@/components/layout/content-sheet";
 import { useUser } from "@/components/providers/user-provider";
 import { api } from "@/lib/api-client";
 import type { PaymentMethodItem } from "@/types/finance";
+import { SkeletonSettingsPage } from "@/components/ui/skeleton";
 
 export default function SettingsPage() {
-  const { user, refresh } = useUser();
+  const { user, refresh, loading: userLoading } = useUser();
   const router = useRouter();
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethodItem[]>([]);
+  const [loadingPm, setLoadingPm] = useState(true);
 
   useEffect(() => {
-    void api<{ items: PaymentMethodItem[] }>("/api/payment-methods").then(
-      (r) => setPaymentMethods(r.items),
-    );
+    void api<{ items: PaymentMethodItem[] }>("/api/payment-methods")
+      .then((r) => setPaymentMethods(r.items))
+      .finally(() => setLoadingPm(false));
   }, []);
 
   async function logout() {
@@ -35,6 +37,10 @@ export default function SettingsPage() {
     <>
       <AppHeader title="Settings" subtitle="Profile & preferences" light showBack backHref="/more" />
       <ContentSheet className="space-y-5">
+        {userLoading || loadingPm ? (
+          <SkeletonSettingsPage />
+        ) : (
+          <>
         <section className="rounded-3xl border border-slate-200 bg-white p-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Profile
@@ -87,6 +93,8 @@ export default function SettingsPage() {
             Sign out
           </button>
         </div>
+          </>
+        )}
       </ContentSheet>
     </>
   );

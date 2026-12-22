@@ -8,16 +8,20 @@ import { lightField, lightFieldSm } from "@/components/ui/field-classes";
 import { formatINR } from "@/lib/money";
 import { api } from "@/lib/api-client";
 import type { BudgetPayload } from "@/types/finance";
+import { SkeletonBudgetPage } from "@/components/ui/skeleton";
 
 const card = "p-4 text-white";
 
 export default function BudgetPage() {
   const [budget, setBudget] = useState<BudgetPayload | null>(null);
+  const [loading, setLoading] = useState(true);
   const [salaryInput, setSalaryInput] = useState("");
   const [targets, setTargets] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
   const load = async () => {
+    setLoading(true);
+    try {
     const b = await api<BudgetPayload>("/api/budget");
     setBudget(b);
     setSalaryInput(b.salaryPaise ? String(b.salaryPaise / 100) : "");
@@ -26,6 +30,9 @@ export default function BudgetPage() {
       t[a.key] = a.targetPaise ? String(a.targetPaise / 100) : "";
     }
     setTargets(t);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -86,6 +93,9 @@ export default function BudgetPage() {
         light
       />
       <ContentSheet className="space-y-4">
+        {loading && !budget ? <SkeletonBudgetPage /> : null}
+        {budget ? (
+          <>
         <GlassCard
           variant="surface"
           className={`${card} border-sky-400/25 bg-sky-500/10 text-sm text-white/80`}
@@ -207,6 +217,8 @@ export default function BudgetPage() {
             <em className="text-white/90">goals</em> are coming in the next phase.
           </p>
         </GlassCard>
+          </>
+        ) : null}
       </ContentSheet>
     </>
   );

@@ -12,21 +12,36 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { formatINR } from "@/lib/money";
 import { api } from "@/lib/api-client";
 import type { DashboardPayload } from "@/types/finance";
+import {
+  SkeletonAnalyticsCards,
+  SkeletonExpenseBubbles,
+} from "@/components/ui/skeleton";
 
 const card = "p-4 text-white";
 
 export default function AnalyticsPage() {
   const [data, setData] = useState<DashboardPayload | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    void api<DashboardPayload>("/api/dashboard").then(setData);
+    void api<DashboardPayload>("/api/dashboard")
+      .then(setData)
+      .finally(() => setLoading(false));
   }, []);
 
   return (
     <>
       <AppHeader title="Analytics" subtitle="Needs, wants & trends" light />
-      <ExpenseBubbles items={data?.bubbleCategories ?? []} />
+      {loading ? (
+        <SkeletonExpenseBubbles />
+      ) : (
+        <ExpenseBubbles items={data?.bubbleCategories ?? []} />
+      )}
       <ContentSheet className="space-y-5">
+        {loading ? (
+          <SkeletonAnalyticsCards />
+        ) : (
+          <>
         <GlassCard variant="surface" className={card}>
           <h2 className="font-semibold">Expense bubbles</h2>
           <ExpenseBubbleSummary items={data?.bubbleCategories ?? []} />
@@ -81,6 +96,8 @@ export default function AnalyticsPage() {
           <h2 className="mb-2 font-semibold">Monthly comparison</h2>
           <MonthlyBars data={data?.monthlyComparison ?? []} tone="dark" />
         </GlassCard>
+          </>
+        )}
       </ContentSheet>
     </>
   );

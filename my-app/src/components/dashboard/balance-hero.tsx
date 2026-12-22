@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { GlassCard } from "@/components/ui/glass-card";
 import { Amount } from "@/components/ui/amount";
 import {
   ArrowDownLeft,
@@ -47,39 +46,23 @@ export function BalanceHero({
       : `${monthChangePercent > 0 ? "+" : ""}${monthChangePercent}% expense vs last month`;
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-5 pb-3">
       <div>
         <p className="text-sm text-white/70">Available balance · {monthLabel}</p>
         <Amount
           paise={remainingPaise}
           className="mt-1 block text-4xl font-semibold text-white sm:text-[2.75rem]"
         />
-        <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/60">
+          Income minus expenses, investments, and savings this month — all in INR.
+        </p>
+        <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
           <TrendingUp className="size-3.5" />
           {changeLabel}
         </div>
       </div>
 
-      <GlassCard variant="glass-strong" className="relative overflow-hidden p-5">
-        <div className="absolute -right-8 -top-8 size-32 rounded-full bg-white/10 blur-2xl" />
-        <div className="relative flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-white/55">
-              This month
-            </p>
-            <p className="mt-2 text-lg font-semibold text-white">{monthLabel}</p>
-            <p className="mt-3 text-sm leading-relaxed text-white/75">
-              Not a bank card — a quick snapshot of money left after income,
-              spending, and investments this month.
-            </p>
-          </div>
-          <div className="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-bold tracking-widest text-slate-900">
-            INR
-          </div>
-        </div>
-      </GlassCard>
-
-      <div className="grid grid-cols-2 gap-3">
+      <div className="relative z-10 grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => setSheet("INCOME")}
