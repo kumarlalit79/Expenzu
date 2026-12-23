@@ -6,7 +6,7 @@ import { ContentSheet } from "@/components/layout/content-sheet";
 import { GlassCard } from "@/components/ui/glass-card";
 import { formatINR } from "@/lib/money";
 import { api } from "@/lib/api-client";
-import { lightField } from "@/components/ui/field-classes";
+import { lightField, lightFieldSm } from "@/components/ui/field-classes";
 import type { CategoryItem } from "@/types/finance";
 import { SkeletonCategoryCards } from "@/components/ui/skeleton";
 
@@ -31,6 +31,19 @@ export default function CategoriesPage() {
     void load();
   }, [load]);
 
+  async function saveCategoryBudget(catId: string, rupees: string) {
+    const n = Number(rupees);
+    const amountPaise =
+      rupees.trim() === "" || !Number.isFinite(n) || n < 0
+        ? 0
+        : Math.round(n * 100);
+    await api(`/api/categories/${catId}/budget`, {
+      method: "PUT",
+      json: { amountPaise },
+    });
+    await load();
+  }
+
   async function createCategory() {
     const trimmed = name.trim();
     if (!trimmed) return;
@@ -52,12 +65,26 @@ export default function CategoriesPage() {
         backHref="/more"
       />
       <ContentSheet className="space-y-3">
+        <GlassCard
+          variant="surface"
+          className={`${card} border-sky-400/20 bg-sky-500/10 text-sm text-white/80`}
+        >
+          <p className="font-semibold text-white">Category budgets</p>
+          <p className="mt-1 leading-relaxed">
+            Set a monthly cap (e.g. Gym ₹5,000). Expenses in that category use
+            the cap first — they won&apos;t reduce your main available balance again.
+          </p>
+        </GlassCard>
         {loading && items.length === 0 ? <SkeletonCategoryCards /> : null}
         {items.map((cat) => {
           const budget = cat.budgetPaise || 1;
           const pct = cat.budgetPaise
-            ? Math.round((cat.spentPaise / budget) * 100)
+            ? Math.min(100, Math.round((cat.spentPaise / budget) * 100))
             : 0;
+          const leftPaise = cat.budgetPaise
+            ? Math.max(0, cat.budgetPaise - cat.spentPaise)
+            : 0;
+          const over = cat.budgetPaise > 0 && cat.spentPaise > cat.budgetPaise;
           return (
             <GlassCard key={cat.id} variant="surface" className={card}>
               <div className="flex items-start gap-3">
@@ -71,15 +98,45 @@ export default function CategoriesPage() {
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-semibold text-white">{cat.name}</p>
                     {cat.budgetPaise ? (
-                      <span className="text-xs font-medium text-white/60">{pct}%</span>
+                      <span
+                        className={`text-xs font-medium ${over ? "text-red-300" : "text-white/60"}`}
+                      >
+                        {over ? "Over cap" : `${pct}% used`}
+                      </span>
                     ) : null}
                   </div>
                   <p className="text-xs text-white/60">
                     Spent {formatINR(cat.spentPaise)}
                     {cat.budgetPaise
-                      ? ` / ${formatINR(cat.budgetPaise)}`
-                      : " this month"}
+                      ? ` of ${formatINR(cat.budgetPaise)} · ${formatINR(leftPaise)} left`
+                      : " this month (no cap set)"}
                   </p>
+                  {cat.budgetPaise > 0 ? (
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className={`h-full rounded-full transition-all ${over ? "bg-red-500" : ""}`}
+                        style={{
+                          width: `${pct}%`,
+                          background: over ? undefined : cat.color,
+                        }}
+                      />
+                    </div>
+                  ) : null}
+                  <label className="mt-3 block text-xs text-white/55">
+                    Monthly budget (₹)
+                    <input
+                      key={`${cat.id}-${cat.budgetPaise}`}
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      defaultValue={
+                        cat.budgetPaise ? cat.budgetPaise / 100 : ""
+                      }
+                      placeholder="e.g. 5000"
+                      className={lightFieldSm("mt-1")}
+                      onBlur={(e) => void saveCategoryBudget(cat.id, e.target.value)}
+                    />
+                  </label>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {cat.subcategories.map((sub) => (
                       <span

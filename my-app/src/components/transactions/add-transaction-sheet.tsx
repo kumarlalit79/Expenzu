@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { api } from "@/lib/api-client";
+import { formatINR } from "@/lib/money";
 import { currentMonthName } from "@/lib/month-label";
 import { lightField } from "@/components/ui/field-classes";
 import type { CategoryItem, PaymentMethodItem } from "@/types/finance";
@@ -151,6 +152,11 @@ export function AddTransactionSheet({
   const expenseCategories = categories.filter((c) => c.kind === "EXPENSE");
   const incomeCategories = categories.filter((c) => c.kind === "INCOME");
   const list = activeType === "INCOME" ? incomeCategories : expenseCategories;
+
+  const selectedExpenseCategory =
+    activeType === "EXPENSE"
+      ? expenseCategories.find((c) => c.id === categoryId)
+      : undefined;
 
   const showPayment =
     activeType === "EXPENSE" ||
@@ -318,6 +324,20 @@ export function AddTransactionSheet({
                 </option>
               ))}
             </select>
+            {selectedExpenseCategory?.budgetPaise ? (
+              <p className="mt-1.5 text-xs text-sky-700">
+                {selectedExpenseCategory.name} envelope:{" "}
+                {formatINR(
+                  Math.max(
+                    0,
+                    selectedExpenseCategory.budgetPaise -
+                      selectedExpenseCategory.spentPaise,
+                  ),
+                )}{" "}
+                left of {formatINR(selectedExpenseCategory.budgetPaise)} — comes
+                from this cap, not your main balance.
+              </p>
+            ) : null}
           </label>
         ) : null}
         {showPayment ? (

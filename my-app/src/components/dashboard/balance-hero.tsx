@@ -54,7 +54,8 @@ export function BalanceHero({
           className="mt-1 block text-4xl font-semibold text-white sm:text-[2.75rem]"
         />
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/60">
-          Income minus expenses, investments, and savings this month — all in INR.
+          After income, investments, money set aside for category budgets, and
+          other spending not covered by a category cap.
         </p>
         <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
           <TrendingUp className="size-3.5" />

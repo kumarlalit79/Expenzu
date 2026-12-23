@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import Transaction from "../models/Transaction";
 import { monthRange } from "../lib/dates";
 import { TYPE_META, TransactionType } from "../lib/constants";
+import { getCategoryBudgetMap } from "./budget.service";
 
 export async function getMonthSummary(
   userId: string,
@@ -78,20 +79,44 @@ export async function getMonthSummary(
   const income = sum("INCOME");
   const expense = sum("EXPENSE");
   const investment = sum("INVESTMENT");
-  let cashRemaining = 0;
-  for (const r of byType) {
-    if (r._id.status !== "COMPLETED") continue;
-    const flow = TYPE_META[r._id.type as TransactionType].flow;
-    if (flow === "IN") cashRemaining += r.total;
-    if (flow === "OUT") cashRemaining -= r.total;
+  const budgetByCategory = await getCategoryBudgetMap(userId, year, month);
+  const budgetedParentIds = new Set(budgetByCategory.keys());
+  const allocatedToCategories = [...budgetByCategory.values()].reduce(
+    (s, n) => s + n,
+    0,
+  );
+
+  const spentByParent = new Map<string, number>();
+  for (const row of byCategory) {
+    const parentId = row._id.c?.toString();
+    if (!parentId) continue;
+    spentByParent.set(
+      parentId,
+      (spentByParent.get(parentId) ?? 0) + (row.total as number),
+    );
   }
+
+  let envelopeOverage = 0;
+  let envelopeSpent = 0;
+  for (const parentId of budgetedParentIds) {
+    const spent = spentByParent.get(parentId) ?? 0;
+    const cap = budgetByCategory.get(parentId) ?? 0;
+    envelopeSpent += spent;
+    if (spent > cap) envelopeOverage += spent - cap;
+  }
+
+  const unbudgetedExpense = expense - envelopeSpent + envelopeOverage;
+  const remaining =
+    income - investment - allocatedToCategories - unbudgetedExpense;
 
   return {
     income,
     expectedIncome: sum("INCOME", "EXPECTED"),
     expense,
     investment,
-    remaining: cashRemaining,
+    remaining,
+    allocatedToCategories,
+    envelopeSpent,
     byCategory: byCategory,
     byPaymentMethod: byPayment,
     byClassification: byClass,

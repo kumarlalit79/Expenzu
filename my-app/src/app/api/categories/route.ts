@@ -6,6 +6,7 @@ import { createCategorySchema } from "@/validators/category";
 import Category from "@/models/Category";
 import { listCategoryTree } from "@/services/category.service";
 import { getMonthSummary } from "@/services/summary.service";
+import { getCategoryBudgetMap } from "@/services/budget.service";
 
 export const GET = handle(async (req) => {
   const userId = await requireUserId();
@@ -15,9 +16,10 @@ export const GET = handle(async (req) => {
   const year = Number(url.searchParams.get("year") ?? now.getFullYear());
   const month = Number(url.searchParams.get("month") ?? now.getMonth() + 1);
 
-  const [tree, summary] = await Promise.all([
+  const [tree, summary, budgetMap] = await Promise.all([
     listCategoryTree(userId),
     getMonthSummary(userId, year, month),
+    getCategoryBudgetMap(userId, year, month),
   ]);
 
   const spentByCat = new Map<string, number>();
@@ -31,7 +33,7 @@ export const GET = handle(async (req) => {
   const items = tree.map((cat) => ({
     ...cat,
     spentPaise: spentByCat.get(cat.id) ?? 0,
-    budgetPaise: 0,
+    budgetPaise: budgetMap.get(cat.id) ?? 0,
     subcategories: cat.subcategories.map((s) => ({
       ...s,
       spentPaise: spentByCat.get(s.id) ?? 0,
