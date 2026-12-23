@@ -5,7 +5,9 @@ import { AppHeader } from "@/components/layout/app-header";
 import { ContentSheet } from "@/components/layout/content-sheet";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Amount } from "@/components/ui/amount";
+import { TransactionRow } from "@/components/transactions/transaction-row";
 import { AddTransactionSheet } from "@/components/transactions/add-transaction-sheet";
+import { confirmAndDeleteTransaction } from "@/lib/delete-transaction";
 import { api } from "@/lib/api-client";
 import type { DashboardPayload } from "@/types/finance";
 import type { TransactionView } from "@/types/transaction";
@@ -18,6 +20,7 @@ export default function IncomePage() {
   const [summary, setSummary] = useState<DashboardPayload["summary"] | null>(null);
   const [incomes, setIncomes] = useState<TransactionView[]>([]);
   const [addOpen, setAddOpen] = useState(false);
+  const [editTx, setEditTx] = useState<TransactionView | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
@@ -37,6 +40,16 @@ export default function IncomePage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function handleDelete(tx: TransactionView) {
+    const ok = await confirmAndDeleteTransaction(tx);
+    if (ok) await load();
+  }
+
+  function closeSheet() {
+    setAddOpen(false);
+    setEditTx(null);
+  }
 
   return (
     <>
@@ -75,20 +88,18 @@ export default function IncomePage() {
             </div>
             <ul className="space-y-2.5">
               {incomes.map((row) => (
-                <GlassCard key={row.id} variant="surface" className="p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="font-medium text-slate-900">{row.title}</p>
-                      <p className="text-xs text-slate-500">{row.category}</p>
-                    </div>
-                    <Amount
-                      paise={row.amountPaise}
-                      type="INCOME"
-                      signed
-                      className="font-semibold"
-                    />
-                  </div>
-                </GlassCard>
+                <li key={row.id}>
+                  <TransactionRow
+                    title={row.title}
+                    category={row.category}
+                    date={row.date}
+                    amountPaise={row.amountPaise}
+                    type="INCOME"
+                    paymentMethod={row.paymentMethod}
+                    onEdit={() => setEditTx(row)}
+                    onDelete={() => void handleDelete(row)}
+                  />
+                </li>
               ))}
             </ul>
           </>
@@ -102,10 +113,11 @@ export default function IncomePage() {
         </button>
       </ContentSheet>
       <AddTransactionSheet
-        open={addOpen}
+        open={addOpen || editTx !== null}
         defaultType="INCOME"
         lockType="INCOME"
-        onClose={() => setAddOpen(false)}
+        editTransaction={editTx}
+        onClose={closeSheet}
         onCreated={load}
       />
     </>

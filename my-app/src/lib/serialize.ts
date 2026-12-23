@@ -55,5 +55,7 @@ export async function toTransactionViews(
     date: r.date.toISOString(),
     classification: r.classification,
     status: r.status ?? "COMPLETED",
+    categoryId: r.categoryId?.toString() ?? null,
+    paymentMethodId: r.paymentMethodId?.toString() ?? null,
   }));
 }

@@ -10,6 +10,7 @@ import type { TransactionView } from "@/types/transaction";
 import { lightField } from "@/components/ui/field-classes";
 import { Search } from "lucide-react";
 import { SkeletonTransactionRows } from "@/components/ui/skeleton";
+import { confirmAndDeleteTransaction } from "@/lib/delete-transaction";
 
 const filters = ["All", "Income", "Expense", "Investment"] as const;
 
@@ -18,6 +19,7 @@ export default function TransactionsPage() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [addOpen, setAddOpen] = useState(false);
+  const [editTx, setEditTx] = useState<TransactionView | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
@@ -50,6 +52,16 @@ export default function TransactionsPage() {
   }, [load, query]);
 
   const visible = useMemo(() => items, [items]);
+
+  async function handleDelete(tx: TransactionView) {
+    const ok = await confirmAndDeleteTransaction(tx);
+    if (ok) await load();
+  }
+
+  function closeSheet() {
+    setAddOpen(false);
+    setEditTx(null);
+  }
 
   return (
     <>
@@ -102,6 +114,8 @@ export default function TransactionsPage() {
                 amountPaise={tx.amountPaise}
                 type={tx.type as "INCOME" | "EXPENSE" | "INVESTMENT"}
                 paymentMethod={tx.paymentMethod}
+                onEdit={() => setEditTx(tx)}
+                onDelete={() => void handleDelete(tx)}
               />
             </li>
           ))}
@@ -112,8 +126,9 @@ export default function TransactionsPage() {
         )}
       </ContentSheet>
       <AddTransactionSheet
-        open={addOpen}
-        onClose={() => setAddOpen(false)}
+        open={addOpen || editTx !== null}
+        editTransaction={editTx}
+        onClose={closeSheet}
         onCreated={load}
       />
     </>

@@ -1,6 +1,7 @@
 import { Amount } from "@/components/ui/amount";
 import { GlassCard } from "@/components/ui/glass-card";
 import { cn } from "@/lib/cn";
+import { Pencil, Trash2 } from "lucide-react";
 
 type TransactionRowProps = {
   title: string;
@@ -11,6 +12,8 @@ type TransactionRowProps = {
   paymentMethod: string;
   compact?: boolean;
   onDark?: boolean;
+  onEdit?: () => void;
+  onDelete?: () => void;
 };
 
 function formatWhen(iso: string) {
@@ -31,7 +34,10 @@ export function TransactionRow({
   paymentMethod,
   compact,
   onDark,
+  onEdit,
+  onDelete,
 }: TransactionRowProps) {
+  const showActions = Boolean(onEdit || onDelete);
   const content = (
     <div className="flex items-center gap-3">
       <div
@@ -63,12 +69,51 @@ export function TransactionRow({
             : paymentMethod}
         </p>
       </div>
-      <Amount
-        paise={amountPaise}
-        type={type}
-        signed
-        className={cn("text-sm font-semibold sm:text-base", onDark && type === "EXPENSE" && "text-white")}
-      />
+      <div className="flex shrink-0 items-center gap-1">
+        {showActions ? (
+          <div className="mr-1 flex items-center gap-0.5">
+            {onEdit ? (
+              <button
+                type="button"
+                onClick={onEdit}
+                className={cn(
+                  "flex size-9 items-center justify-center rounded-xl transition",
+                  onDark
+                    ? "text-white/70 hover:bg-white/10 hover:text-white"
+                    : "text-slate-500 hover:bg-slate-100 hover:text-slate-900",
+                )}
+                aria-label="Edit transaction"
+              >
+                <Pencil className="size-4" />
+              </button>
+            ) : null}
+            {onDelete ? (
+              <button
+                type="button"
+                onClick={onDelete}
+                className={cn(
+                  "flex size-9 items-center justify-center rounded-xl transition",
+                  onDark
+                    ? "text-red-300/80 hover:bg-red-500/15 hover:text-red-200"
+                    : "text-red-500/80 hover:bg-red-50 hover:text-red-600",
+                )}
+                aria-label="Delete transaction"
+              >
+                <Trash2 className="size-4" />
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        <Amount
+          paise={amountPaise}
+          type={type}
+          signed
+          className={cn(
+            "text-sm font-semibold sm:text-base",
+            onDark && type === "EXPENSE" && "text-white",
+          )}
+        />
+      </div>
     </div>
   );
 

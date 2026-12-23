@@ -18,12 +18,16 @@ import { ChevronRight } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { formatINR } from "@/lib/money";
 import type { DashboardPayload } from "@/types/finance";
+import type { TransactionView } from "@/types/transaction";
+import { AddTransactionSheet } from "@/components/transactions/add-transaction-sheet";
+import { confirmAndDeleteTransaction } from "@/lib/delete-transaction";
 
 const card = "p-4 text-white";
 
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [editTx, setEditTx] = useState<TransactionView | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -40,6 +44,11 @@ export default function DashboardPage() {
   }, [load]);
 
   const summary = data?.summary;
+
+  async function handleDelete(tx: TransactionView) {
+    const ok = await confirmAndDeleteTransaction(tx);
+    if (ok) await load();
+  }
 
   return (
     <>
@@ -140,6 +149,8 @@ export default function DashboardPage() {
                   type={tx.type as "INCOME" | "EXPENSE" | "INVESTMENT"}
                   paymentMethod={tx.paymentMethod}
                   onDark
+                  onEdit={() => setEditTx(tx)}
+                  onDelete={() => void handleDelete(tx)}
                 />
               </li>
             ))}
@@ -150,6 +161,19 @@ export default function DashboardPage() {
         </div>
         ) : null}
       </ContentSheet>
+      <AddTransactionSheet
+        open={editTx !== null}
+        editTransaction={editTx}
+        lockType={
+          editTx?.type === "INCOME" ||
+          editTx?.type === "EXPENSE" ||
+          editTx?.type === "INVESTMENT"
+            ? editTx.type
+            : undefined
+        }
+        onClose={() => setEditTx(null)}
+        onCreated={load}
+      />
     </>
   );
 }

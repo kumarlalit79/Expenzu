@@ -9,4 +9,6 @@ export type TransactionView = {
   date: string;
   classification?: string | null;
   status: string;
+  categoryId?: string | null;
+  paymentMethodId?: string | null;
 };

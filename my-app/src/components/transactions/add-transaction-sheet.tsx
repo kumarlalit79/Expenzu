@@ -6,6 +6,7 @@ import { api } from "@/lib/api-client";
 import { currentMonthName } from "@/lib/month-label";
 import { lightField } from "@/components/ui/field-classes";
 import type { CategoryItem, PaymentMethodItem } from "@/types/finance";
+import type { TransactionView } from "@/types/transaction";
 
 type TxType = "INCOME" | "EXPENSE" | "INVESTMENT";
 
@@ -17,6 +18,8 @@ type Props = {
   lockType?: TxType;
   /** Pre-select savings vs invest when opening for INVESTMENT. */
   investmentBucket?: "SAVINGS" | "INVESTMENT";
+  /** When set, sheet edits this transaction instead of creating one. */
+  editTransaction?: TransactionView | null;
   onCreated?: () => void;
 };
 
@@ -44,8 +47,10 @@ export function AddTransactionSheet({
   defaultType = "EXPENSE",
   lockType,
   investmentBucket,
+  editTransaction,
   onCreated,
 }: Props) {
+  const isEdit = Boolean(editTransaction);
   const [type, setType] = useState<TxType>(lockType ?? defaultType);
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
@@ -61,14 +66,35 @@ export function AddTransactionSheet({
 
   useEffect(() => setMounted(true), []);
 
-  const activeType = lockType ?? type;
+  const activeType =
+    lockType ??
+    (isEdit ? (editTransaction!.type as TxType) : type);
 
   useEffect(() => {
     if (!open) return;
-    setType(lockType ?? defaultType);
-    setSavingsPot(investmentBucket === "SAVINGS");
+    if (editTransaction) {
+      setType(editTransaction.type as TxType);
+      setTitle(editTransaction.title);
+      setAmount(String(editTransaction.amountPaise / 100));
+      setCategoryId(editTransaction.categoryId ?? "");
+      setPaymentMethodId(editTransaction.paymentMethodId ?? "");
+      const cls = editTransaction.classification ?? "";
+      if (editTransaction.type === "INVESTMENT") {
+        setSavingsPot(cls === "SAVINGS");
+        setClassification("");
+      } else if (editTransaction.type === "EXPENSE") {
+        setClassification(cls === "NEED" || cls === "WANT" ? cls : "");
+        setSavingsPot(false);
+      } else {
+        setClassification("");
+        setSavingsPot(false);
+      }
+    } else {
+      setType(lockType ?? defaultType);
+      setSavingsPot(investmentBucket === "SAVINGS");
+      setPaymentMethodId("");
+    }
     setError(null);
-    setPaymentMethodId("");
     void (async () => {
       const [catRes, pmRes] = await Promise.all([
         api<{ items: CategoryItem[] }>("/api/categories"),
@@ -77,10 +103,10 @@ export function AddTransactionSheet({
       setCategories(catRes.items);
       setPaymentMethods(pmRes.items);
     })();
-  }, [open, defaultType, lockType, investmentBucket]);
+  }, [open, defaultType, lockType, investmentBucket, editTransaction]);
 
   useEffect(() => {
-    if (!open || !categories.length) return;
+    if (!open || !categories.length || editTransaction) return;
     const t = lockType ?? type;
     if (t === "INCOME") {
       const salary =
@@ -93,22 +119,23 @@ export function AddTransactionSheet({
       const first = categories.find((c) => c.kind === "EXPENSE");
       setCategoryId(first?.id ?? "");
     }
-  }, [type, categories, open, lockType]);
+  }, [type, categories, open, lockType, editTransaction]);
 
   useEffect(() => {
-    if (!open) {
+    if (!open && !isEdit) {
       setTitle("");
       setAmount("");
       setClassification("");
       setSavingsPot(false);
     }
-  }, [open]);
+  }, [open, isEdit]);
 
   const heading = useMemo(() => {
-    if (activeType === "INCOME") return "Add income";
-    if (activeType === "INVESTMENT") return "Add investment";
-    return "Add expense";
-  }, [activeType]);
+    const prefix = isEdit ? "Edit" : "Add";
+    if (activeType === "INCOME") return `${prefix} income`;
+    if (activeType === "INVESTMENT") return `${prefix} investment`;
+    return `${prefix} expense`;
+  }, [activeType, isEdit]);
 
   useEffect(() => {
     if (!open) return;
@@ -145,25 +172,56 @@ export function AddTransactionSheet({
             ? "SAVINGS"
             : "INVESTMENT"
           : classification || null;
-      await api("/api/transactions", {
-        method: "POST",
-        json: {
-          type: activeType,
-          amount: Math.round(rupees * 100),
-          title: title.trim(),
-          date: new Date().toISOString(),
-          categoryId:
-            activeType === "INVESTMENT" ? null : categoryId || null,
-          paymentMethodId:
-            activeType === "INCOME" ? null : paymentMethodId || null,
-          classification: cls,
-          status: "COMPLETED",
-        },
-      });
+      const payload = {
+        type: activeType,
+        amount: Math.round(rupees * 100),
+        title: title.trim(),
+        date: editTransaction?.date ?? new Date().toISOString(),
+        categoryId: activeType === "INVESTMENT" ? null : categoryId || null,
+        paymentMethodId:
+          activeType === "INCOME" ? null : paymentMethodId || null,
+        classification: cls,
+        status: "COMPLETED" as const,
+      };
+      if (editTransaction) {
+        await api(`/api/transactions/${editTransaction.id}`, {
+          method: "PATCH",
+          json: payload,
+        });
+      } else {
+        await api("/api/transactions", {
+          method: "POST",
+          json: payload,
+        });
+      }
       onCreated?.();
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeTransaction() {
+    if (!editTransaction) return;
+    const label =
+      activeType === "EXPENSE"
+        ? "expense"
+        : activeType === "INCOME"
+          ? "income entry"
+          : "investment";
+    if (!window.confirm(`Delete this ${label}? This cannot be undone.`)) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await api(`/api/transactions/${editTransaction.id}`, {
+        method: "DELETE",
+      });
+      onCreated?.();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete");
     } finally {
       setSaving(false);
     }
@@ -194,7 +252,7 @@ export function AddTransactionSheet({
           {heading}
         </h2>
 
-        {!lockType ? (
+        {!lockType && !isEdit ? (
           <div className="mt-4 flex gap-2">
             {(["EXPENSE", "INCOME", "INVESTMENT"] as const).map((t) => (
               <button
@@ -328,13 +386,25 @@ export function AddTransactionSheet({
 
         <div className="shrink-0 border-t border-slate-100 bg-white p-5 pt-3">
           {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white disabled:opacity-60"
-          >
-            {saving ? "Saving…" : "Save"}
-          </button>
+          <div className={isEdit ? "flex gap-2" : undefined}>
+            {isEdit ? (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void removeTransaction()}
+                className="w-full rounded-2xl border border-red-200 bg-red-50 py-3.5 text-sm font-semibold text-red-700 disabled:opacity-60"
+              >
+                Delete
+              </button>
+            ) : null}
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-full rounded-2xl bg-slate-900 py-3.5 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {saving ? "Saving…" : isEdit ? "Save changes" : "Save"}
+            </button>
+          </div>
         </div>
       </form>
     </div>
